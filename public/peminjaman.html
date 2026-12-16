@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peminjaman &amp; Pengembalian | SlimLab Sistem Peminjaman Alat Laboratorium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="tata-aplikasi">
+        <aside class="bilah-samping" aria-label="Navigasi Utama">
+            <section>
+                <header class="merek-aplikasi">
+                    <span class="ikon-merek" aria-hidden="true">SL</span>
+                    <header>
+                        <strong>SlimLab</strong>
+                        <span>Lab Teknik Komputer UBT</span>
+                    </header>
+                </header>
+                <p class="label-menu-samping">Menu Utama</p>
+                <nav>
+                    <ul class="navigasi-utama">
+                        <li><a href="/index.html">Daftar &amp; Stok Alat</a></li>
+                        <li><a href="/peminjaman.html" aria-current="page">Peminjaman &amp; Kembali</a></li>
+                        <li id="menu-laporan" hidden><a href="/laporan.html">Laporan &amp; Audit Log</a></li>
+                    </ul>
+                </nav>
+            </section>
+
+            <section class="kartu-profil-samping" aria-label="Profil Pengguna">
+                <header class="info-profil-samping">
+                    <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
+                    <section class="detail-profil-samping">
+                        <strong id="sidebar-nama">Memuat...</strong>
+                        <span id="sidebar-peran">Memeriksa sesi</span>
+                    </section>
+                </header>
+                <button type="button" id="tombol-keluar" class="tombol-sekunder tombol-kecil">Keluar dari Sistem</button>
+            </section>
+        </aside>
+
+        <section class="ruang-kerja">
+            <header class="kepala-halaman">
+                <section>
+                    <h1>Peminjaman dan Pengembalian Alat</h1>
+                    <p>Ajukan peminjaman baru, pantau persetujuan petugas, dan catat kondisi pengembalian alat.</p>
+                </section>
+            </header>
+
+            <p id="notifikasi-peminjaman" class="notifikasi" role="alert" hidden></p>
+
+            <section class="tata-dua-kolom">
+                <article class="kartu-form">
+                    <h2>Ajukan Peminjaman Baru</h2>
+                    <p id="notif-form-pengajuan" class="notifikasi" role="alert" hidden></p>
+                    <form id="form-pengajuan" novalidate>
+                        <fieldset>
+                            <label for="select-alat">Alat Laboratorium</label>
+                            <select id="select-alat" name="alat_id" required>
+                                <option value="">Memuat daftar alat...</option>
+                            </select>
+                            <p id="error-alat_id" class="pesan-error-field"></p>
+                        </fieldset>
+
+                        <fieldset>
+                            <label for="input-jumlah">Jumlah Unit (1 sampai 5)</label>
+                            <input id="input-jumlah" name="jumlah" type="number" min="1" max="5" value="1" required>
+                            <p id="error-jumlah" class="pesan-error-field"></p>
+                        </fieldset>
+
+                        <section class="baris-dua-kolom">
+                            <fieldset>
+                                <label for="input-tgl-pinjam">Tanggal Pinjam</label>
+                                <input id="input-tgl-pinjam" name="tanggal_pinjam" type="date" required>
+                                <p id="error-tanggal_pinjam" class="pesan-error-field"></p>
+                            </fieldset>
+                            <fieldset>
+                                <label for="input-tgl-kembali">Tanggal Kembali</label>
+                                <input id="input-tgl-kembali" name="tanggal_kembali" type="date" required>
+                                <p id="error-tanggal_kembali" class="pesan-error-field"></p>
+                            </fieldset>
+                        </section>
+
+                        <fieldset>
+                            <label for="input-keperluan">Keperluan Praktikum / Proyek</label>
+                            <textarea id="input-keperluan" name="keperluan" placeholder="Contoh: Praktikum Sistem Tertanam Modul 3" required></textarea>
+                            <p id="error-keperluan" class="pesan-error-field"></p>
+                        </fieldset>
+
+                        <p class="catatan-aturan">Batas maksimal 5 unit dan durasi 7 hari kalender per pengajuan.</p>
+
+                        <button type="submit" id="tombol-ajukan" class="tombol-utama">Ajukan Peminjaman</button>
+                    </form>
+                </article>
+
+                <section class="kartu-permukaan" aria-label="Antrean dan Riwayat Peminjaman">
+                    <header class="kepala-kartu">
+                        <h2>Antrean &amp; Riwayat Peminjaman</h2>
+                        <nav id="tab-filter-peminjaman" class="tab-filter-status" aria-label="Filter status peminjaman">
+                            <button type="button" class="tombol-filter-tab" data-status="" aria-pressed="true">Semua</button>
+                            <button type="button" class="tombol-filter-tab" data-status="menunggu" aria-pressed="false">Menunggu</button>
+                            <button type="button" class="tombol-filter-tab" data-status="disetujui" aria-pressed="false">Disetujui</button>
+                            <button type="button" class="tombol-filter-tab" data-status="dipinjam" aria-pressed="false">Dipinjam</button>
+                            <button type="button" class="tombol-filter-tab" data-status="dikembalikan" aria-pressed="false">Dikembalikan</button>
+                            <button type="button" class="tombol-filter-tab" data-status="ditolak" aria-pressed="false">Ditolak</button>
+                        </nav>
+                    </header>
+
+                    <p id="status-muat-peminjaman" class="keadaan-muat">Memuat data peminjaman...</p>
+                    <p id="status-kosong-peminjaman" class="keadaan-kosong" hidden>Belum ada transaksi peminjaman pada filter ini.</p>
+
+                    <section id="wadah-tabel-peminjaman" class="wadah-tabel" hidden>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Peminjam</th>
+                                    <th>Alat &amp; Jadwal</th>
+                                    <th>Status</th>
+                                    <th>Aksi / Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="isi-tabel-peminjaman"></tbody>
+                        </table>
+                    </section>
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="dialog-tolak" aria-labelledby="judul-dialog-tolak">
+        <header class="kepala-dialog">
+            <h2 id="judul-dialog-tolak">Tolak Pengajuan Peminjaman</h2>
+            <button type="button" id="tutup-dialog-tolak" class="tombol-sekunder tombol-kecil">Tutup</button>
+        </header>
+        <p id="notif-dialog-tolak" class="notifikasi" role="alert" hidden></p>
+        <form id="form-tolak" novalidate>
+            <input type="hidden" name="id">
+            <p id="info-tolak" class="catatan-aturan"></p>
+            <fieldset>
+                <label for="catatan-tolak">Alasan Penolakan</label>
+                <textarea id="catatan-tolak" name="catatan_petugas" placeholder="Tuliskan alasan penolakan untuk peminjam" required></textarea>
+            </fieldset>
+            <button type="submit" id="tombol-konfirmasi-tolak" class="tombol-bahaya">Konfirmasi Tolak</button>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-kembali" aria-labelledby="judul-dialog-kembali">
+        <header class="kepala-dialog">
+            <h2 id="judul-dialog-kembali">Catat Pengembalian Alat</h2>
+            <button type="button" id="tutup-dialog-kembali" class="tombol-sekunder tombol-kecil">Tutup</button>
+        </header>
+        <p id="notif-dialog-kembali" class="notifikasi" role="alert" hidden></p>
+        <form id="form-kembali" novalidate>
+            <input type="hidden" name="id">
+            <p id="info-kembali" class="catatan-aturan"></p>
+            <fieldset>
+                <label for="kondisi-kembali">Kondisi Alat Saat Kembali</label>
+                <select id="kondisi-kembali" name="kondisi_kembali" required>
+                    <option value="baik">Baik (Stok kembali tersedia)</option>
+                    <option value="rusak_ringan">Rusak Ringan (Stok kembali dengan catatan)</option>
+                    <option value="rusak_berat">Rusak Berat (Masuk status perbaikan)</option>
+                </select>
+            </fieldset>
+            <fieldset>
+                <label for="catatan-kembali">Catatan Petugas (opsional)</label>
+                <textarea id="catatan-kembali" name="catatan_petugas" placeholder="Contoh: Kabel probe lengkap dan berfungsi normal"></textarea>
+            </fieldset>
+            <button type="submit" id="tombol-konfirmasi-kembali" class="tombol-utama">Simpan Pengembalian</button>
+        </form>
+    </dialog>
+
+    <script type="module" src="/js/peminjaman.js"></script>
+</body>
+</html>
