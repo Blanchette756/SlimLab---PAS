@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — SlimLab Sistem Peminjaman Alat Laboratorium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="halaman-login">
+        <section class="panel-hero" aria-label="Informasi Sistem SlimLab">
+            <article class="konten-hero">
+                <span class="emblem-hero" aria-hidden="true">SL</span>
+                <header class="judul-hero">
+                    <h1>SlimLab Laboratorium</h1>
+                    <p>Sistem Peminjaman Alat Laboratorium</p>
+                    <p>Program Studi Teknik Komputer, Universitas Borneo Tarakan</p>
+                </header>
+                <ul class="daftar-fitur-hero">
+                    <li>
+                        <span class="nomor-fitur">01</span>
+                        <span>Manajemen Peminjaman Alat &amp; Stok Laboratorium</span>
+                    </li>
+                    <li>
+                        <span class="nomor-fitur">02</span>
+                        <span>Pemantauan Ketersediaan Alat Real-Time</span>
+                    </li>
+                    <li>
+                        <span class="nomor-fitur">03</span>
+                        <span>Persetujuan &amp; Pencatatan Pengembalian Alat</span>
+                    </li>
+                    <li>
+                        <span class="nomor-fitur">04</span>
+                        <span>Laporan Rekapitulasi &amp; Audit Log Terintegrasi</span>
+                    </li>
+                </ul>
+            </article>
+            <footer class="footer-hero">
+                SlimLab • Laboratorium Teknik Komputer UBT
+            </footer>
+        </section>
+
+        <section class="panel-form-login" aria-label="Autentikasi Pengguna">
+            <article class="wadah-form-login">
+                <header class="kepala-form-login">
+                    <h2>Selamat Datang</h2>
+                    <p>Masuk atau daftar akun untuk mengakses sistem SlimLab</p>
+                </header>
+
+                <nav class="tab-autentikasi" role="tablist" aria-label="Pilih mode autentikasi">
+                    <button type="button" class="tombol-tab-auth" id="tab-masuk" role="tab" aria-selected="true" aria-controls="form-login">
+                        Masuk
+                    </button>
+                    <button type="button" class="tombol-tab-auth" id="tab-daftar" role="tab" aria-selected="false" aria-controls="form-daftar">
+                        Daftar Akun
+                    </button>
+                </nav>
+
+                <p id="notifikasi-auth" class="notifikasi" role="alert" hidden></p>
+
+                <form id="form-login" novalidate>
+                    <fieldset>
+                        <label for="login-identitas">Email atau NPM</label>
+                        <input id="login-identitas" name="identitas" type="text" autocomplete="username" placeholder="Masukkan email atau NPM" required>
+                        <p id="error-identitas" class="pesan-error-field"></p>
+                    </fieldset>
+
+                    <fieldset>
+                        <label for="login-password">Kata Sandi</label>
+                        <span class="wadah-sandi">
+                            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+                            <button type="button" class="tombol-intip-sandi" data-target="login-password">Tampilkan</button>
+                        </span>
+                        <p id="error-password" class="pesan-error-field"></p>
+                    </fieldset>
+
+                    <button type="submit" id="tombol-masuk" class="tombol-utama">Masuk ke Sistem</button>
+                </form>
+
+                <form id="form-daftar" novalidate hidden>
+                    <fieldset>
+                        <label for="daftar-npm">NPM Mahasiswa</label>
+                        <input id="daftar-npm" name="npm_atau_nip" type="text" placeholder="Contoh: 2440304001" required>
+                        <p id="error-npm_atau_nip" class="pesan-error-field"></p>
+                    </fieldset>
+
+                    <fieldset>
+                        <label for="daftar-nama">Nama Lengkap</label>
+                        <input id="daftar-nama" name="nama" type="text" autocomplete="name" placeholder="Nama lengkap mahasiswa" required>
+                        <p id="error-nama" class="pesan-error-field"></p>
+                    </fieldset>
+
+                    <fieldset>
+                        <label for="daftar-email">Email</label>
+                        <input id="daftar-email" name="email" type="email" autocomplete="email" placeholder="nama@ubt.ac.id" required>
+                        <p id="error-email" class="pesan-error-field"></p>
+                    </fieldset>
+
+                    <fieldset>
+                        <label for="daftar-password">Kata Sandi (minimal 8 karakter)</label>
+                        <span class="wadah-sandi">
+                            <input id="daftar-password" name="password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
+                            <button type="button" class="tombol-intip-sandi" data-target="daftar-password">Tampilkan</button>
+                        </span>
+                        <p id="error-daftar-password" class="pesan-error-field"></p>
+                    </fieldset>
+
+                    <button type="submit" id="tombol-daftar" class="tombol-utama">Daftar &amp; Masuk</button>
+                </form>
+
+                <p class="pembatas-aksi">atau lihat ketersediaan alat terlebih dahulu</p>
+                <a class="tombol-sekunder" href="/index.html">Lihat Katalog Alat Lab</a>
+            </article>
+
+            <footer class="footer-form-login">
+                Program Studi Teknik Komputer, Universitas Borneo Tarakan
+            </footer>
+        </section>
+    </main>
+
+    <script type="module" src="/js/login.js"></script>
+</body>
+</html>
