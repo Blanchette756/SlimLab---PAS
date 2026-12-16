@@ -5,12 +5,13 @@ import { validasiPengajuan, KONDISI_KEMBALI_VALID } from '../services/aturanPemi
 import {
     daftarPeminjaman,
     buatPengajuan,
+    ajukanPengembalian,
     ubahStatusPeminjaman
 } from '../repositories/peminjamanRepo.js';
 
 const router = Router();
 const STATUS_AKSI_VALID = ['disetujui', 'ditolak', 'dipinjam', 'dikembalikan'];
-const STATUS_FILTER_VALID = ['menunggu', 'disetujui', 'ditolak', 'dipinjam', 'dikembalikan'];
+const STATUS_FILTER_VALID = ['menunggu', 'disetujui', 'ditolak', 'dipinjam', 'pengajuan_kembali', 'dikembalikan'];
 
 function tanggalValid(nilai) {
     return /^\d{4}-\d{2}-\d{2}$/.test(nilai);
@@ -75,6 +76,35 @@ router.post('/', wajibLogin, async (req, res) => {
         }
         catatError(error, 'buat pengajuan');
         return kirimError(res, 500, 'Gagal mengajukan peminjaman');
+    }
+});
+
+router.post('/:id/ajukan-kembali', wajibLogin, async (req, res) => {
+    if (req.session.pengguna.peran === 'admin') {
+        return kirimError(res, 403, 'Gunakan tombol verifikasi pengembalian untuk peran admin');
+    }
+
+    const peminjamanId = Number(req.params.id);
+    if (!Number.isInteger(peminjamanId) || peminjamanId < 1) {
+        return kirimError(res, 400, 'ID peminjaman tidak valid');
+    }
+
+    try {
+        const hasil = await ajukanPengembalian({
+            peminjamanId,
+            penggunaId: req.session.pengguna.id
+        });
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: 'Pengajuan pengembalian terkirim. Serahkan alat agar dicek dan disetujui petugas.',
+            data: hasil
+        });
+    } catch (error) {
+        if (error.kodeHttp === 403 || error.kodeHttp === 404 || error.kodeHttp === 409) {
+            return kirimError(res, error.kodeHttp, error.message);
+        }
+        catatError(error, 'ajukan pengembalian');
+        return kirimError(res, 500, 'Gagal mengajukan pengembalian alat');
     }
 });
 

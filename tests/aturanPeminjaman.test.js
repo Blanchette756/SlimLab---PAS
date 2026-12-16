@@ -87,9 +87,13 @@ test('bolehTransisi hanya mengizinkan alur status peminjaman yang sah', () => {
     assert.equal(bolehTransisi('menunggu', 'disetujui'), true);
     assert.equal(bolehTransisi('menunggu', 'ditolak'), true);
     assert.equal(bolehTransisi('disetujui', 'dipinjam'), true);
+    assert.equal(bolehTransisi('dipinjam', 'pengajuan_kembali'), true);
+    assert.equal(bolehTransisi('pengajuan_kembali', 'dikembalikan'), true);
+    assert.equal(bolehTransisi('pengajuan_kembali', 'dipinjam'), true);
     assert.equal(bolehTransisi('dipinjam', 'dikembalikan'), true);
 
     assert.equal(bolehTransisi('menunggu', 'dikembalikan'), false);
+    assert.equal(bolehTransisi('menunggu', 'pengajuan_kembali'), false);
     assert.equal(bolehTransisi('ditolak', 'disetujui'), false);
     assert.equal(bolehTransisi('dikembalikan', 'dipinjam'), false);
 });

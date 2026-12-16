@@ -6,7 +6,7 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js?v=20261216a';
+} from './api.js?v=20261216b';
 
 const selectAlat = document.getElementById('select-alat');
 const formPengajuan = document.getElementById('form-pengajuan');
@@ -185,6 +185,40 @@ function renderTabelPeminjaman(daftar) {
                 }
             });
             tdAksi.appendChild(btnSerah);
+        } else if (adalahPetugas && item.status === 'pengajuan_kembali') {
+            const btnVerifikasi = document.createElement('button');
+            btnVerifikasi.type = 'button';
+            btnVerifikasi.className = 'tombol-utama tombol-kecil';
+            btnVerifikasi.textContent = 'Cek & Setujui Kembali';
+            btnVerifikasi.addEventListener('click', () => {
+                bersihkanError(formKembali, notifKembali);
+                formKembali.reset();
+                formKembali.id.value = item.id;
+                infoKembali.textContent = `${item.kode_transaksi}: ${item.nama_peminjam} - ${item.kode_alat} (${item.jumlah} unit)`;
+                dialogKembali.showModal();
+            });
+
+            const btnBelum = document.createElement('button');
+            btnBelum.type = 'button';
+            btnBelum.className = 'tombol-bahaya tombol-kecil';
+            btnBelum.textContent = 'Belum Sesuai';
+            btnBelum.addEventListener('click', async () => {
+                const alasan = prompt('Catatan mengapa pengembalian belum bisa disetujui (contoh: kabel probe belum lengkap):');
+                if (alasan === null) return;
+                btnBelum.disabled = true;
+                try {
+                    await prosesStatusPeminjaman(
+                        item.id,
+                        { status_baru: 'dipinjam', catatan_petugas: alasan.trim() || 'Barang belum sesuai saat pengecekan' },
+                        `Pengembalian ${item.kode_transaksi} dikembalikan ke status Dipinjam`
+                    );
+                } catch (error) {
+                    tampilkanNotifikasi(notifHalaman, error.message);
+                    btnBelum.disabled = false;
+                }
+            });
+
+            tdAksi.append(btnVerifikasi, btnBelum);
         } else if (adalahPetugas && item.status === 'dipinjam') {
             const btnKembali = document.createElement('button');
             btnKembali.type = 'button';
@@ -198,6 +232,32 @@ function renderTabelPeminjaman(daftar) {
                 dialogKembali.showModal();
             });
             tdAksi.appendChild(btnKembali);
+        } else if (!adalahPetugas && item.status === 'dipinjam') {
+            const btnAjukanKembali = document.createElement('button');
+            btnAjukanKembali.type = 'button';
+            btnAjukanKembali.className = 'tombol-utama tombol-kecil';
+            btnAjukanKembali.textContent = 'Kembalikan Alat';
+            btnAjukanKembali.addEventListener('click', async () => {
+                if (!confirm(`Ajukan pengembalian untuk ${item.kode_alat} (${item.jumlah} unit)? Petugas akan mengecek kondisi barang terlebih dahulu.`)) return;
+                btnAjukanKembali.disabled = true;
+                try {
+                    const res = await panggilApi(`/api/peminjaman/${item.id}/ajukan-kembali`, {
+                        method: 'POST'
+                    });
+                    tampilkanNotifikasi(notifHalaman, res.pesan, 'sukses');
+                    await muatPeminjaman();
+                } catch (error) {
+                    tampilkanNotifikasi(notifHalaman, error.message);
+                    btnAjukanKembali.disabled = false;
+                }
+            });
+            tdAksi.appendChild(btnAjukanKembali);
+        } else if (!adalahPetugas && item.status === 'pengajuan_kembali') {
+            const ket = document.createElement('span');
+            ket.style.fontSize = '0.8125rem';
+            ket.style.color = '#92400E';
+            ket.textContent = 'Menunggu cek & persetujuan petugas';
+            tdAksi.appendChild(ket);
         } else {
             const ket = document.createElement('span');
             ket.style.fontSize = '0.8125rem';

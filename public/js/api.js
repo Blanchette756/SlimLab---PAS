@@ -123,6 +123,7 @@ export function formatStatus(status) {
         perbaikan: { teks: 'Perbaikan', kelas: 'lencana-merah' },
         menunggu: { teks: 'Menunggu', kelas: 'lencana-kuning' },
         disetujui: { teks: 'Disetujui', kelas: 'lencana-biru' },
+        pengajuan_kembali: { teks: 'Menunggu Cek Petugas', kelas: 'lencana-kuning' },
         dikembalikan: { teks: 'Dikembalikan', kelas: 'lencana-hijau' },
         ditolak: { teks: 'Ditolak', kelas: 'lencana-merah' },
         baik: { teks: 'Baik', kelas: 'lencana-hijau' },

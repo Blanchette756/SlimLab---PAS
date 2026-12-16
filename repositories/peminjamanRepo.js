@@ -95,6 +95,60 @@ export async function buatPengajuan({ penggunaId, alatId, jumlah, tanggalPinjam,
     }
 }
 
+export async function ajukanPengembalian({ peminjamanId, penggunaId }) {
+    const koneksi = await db().getConnection();
+    try {
+        await koneksi.beginTransaction();
+
+        const [rows] = await koneksi.execute(
+            `SELECT p.id, p.kode_transaksi, p.pengguna_id, p.status, a.kode AS kode_alat
+             FROM peminjaman p
+             JOIN alat a ON a.id = p.alat_id
+             WHERE p.id = ? FOR UPDATE`,
+            [peminjamanId]
+        );
+        const lama = rows[0];
+        if (!lama) {
+            const error = new Error('Data peminjaman tidak ditemukan');
+            error.kodeHttp = 404;
+            throw error;
+        }
+        if (Number(lama.pengguna_id) !== Number(penggunaId)) {
+            const error = new Error('Anda hanya dapat mengajukan pengembalian untuk transaksi sendiri');
+            error.kodeHttp = 403;
+            throw error;
+        }
+        if (!bolehTransisi(lama.status, 'pengajuan_kembali')) {
+            const error = new Error('Pengembalian hanya dapat diajukan saat status sedang dipinjam');
+            error.kodeHttp = 409;
+            throw error;
+        }
+
+        await koneksi.execute(
+            `UPDATE peminjaman SET status = 'pengajuan_kembali' WHERE id = ?`,
+            [peminjamanId]
+        );
+
+        await catatAudit(koneksi, {
+            penggunaId,
+            aksi: 'AJUKAN_PENGEMBALIAN',
+            entitas: 'peminjaman',
+            entitasId: peminjamanId,
+            statusSebelum: lama.status,
+            statusSesudah: 'pengajuan_kembali',
+            keterangan: `Peminjam mengajukan pengembalian ${lama.kode_transaksi} (${lama.kode_alat})`
+        });
+
+        await koneksi.commit();
+        return { id: peminjamanId, kode_transaksi: lama.kode_transaksi, status: 'pengajuan_kembali' };
+    } catch (error) {
+        await koneksi.rollback();
+        throw error;
+    } finally {
+        koneksi.release();
+    }
+}
+
 export async function ubahStatusPeminjaman({ peminjamanId, penggunaId = null, adminId = null, statusBaru, catatanPetugas = null, kondisiKembali = null }) {
     const koneksi = await db().getConnection();
     try {
@@ -202,7 +256,8 @@ export async function ringkasanLaporan() {
         `SELECT COUNT(*) AS total_transaksi,
                 COALESCE(SUM(CASE WHEN status = 'menunggu' THEN 1 ELSE 0 END), 0) AS menunggu,
                 COALESCE(SUM(CASE WHEN status = 'disetujui' THEN 1 ELSE 0 END), 0) AS disetujui,
-                COALESCE(SUM(CASE WHEN status = 'dipinjam' THEN 1 ELSE 0 END), 0) AS dipinjam,
+                COALESCE(SUM(CASE WHEN status IN ('dipinjam', 'pengajuan_kembali') THEN 1 ELSE 0 END), 0) AS dipinjam,
+                COALESCE(SUM(CASE WHEN status = 'pengajuan_kembali' THEN 1 ELSE 0 END), 0) AS pengajuan_kembali,
                 COALESCE(SUM(CASE WHEN status = 'dikembalikan' THEN 1 ELSE 0 END), 0) AS dikembalikan,
                 COALESCE(SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END), 0) AS ditolak
          FROM peminjaman`
@@ -213,6 +268,7 @@ export async function ringkasanLaporan() {
         menunggu: Number(data.menunggu || 0),
         disetujui: Number(data.disetujui || 0),
         dipinjam: Number(data.dipinjam || 0),
+        pengajuan_kembali: Number(data.pengajuan_kembali || 0),
         dikembalikan: Number(data.dikembalikan || 0),
         ditolak: Number(data.ditolak || 0)
     };

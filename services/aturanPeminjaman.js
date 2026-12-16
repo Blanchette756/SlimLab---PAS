@@ -1,7 +1,8 @@
 export const TRANSISI_STATUS = {
     menunggu: ['disetujui', 'ditolak'],
     disetujui: ['dipinjam', 'ditolak'],
-    dipinjam: ['dikembalikan'],
+    dipinjam: ['pengajuan_kembali', 'dikembalikan'],
+    pengajuan_kembali: ['dikembalikan', 'dipinjam'],
     ditolak: [],
     dikembalikan: []
 };

@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS peminjaman (
     tanggal_pinjam DATE NOT NULL,
     tanggal_kembali DATE NOT NULL,
     keperluan VARCHAR(255) NOT NULL,
-    status ENUM('menunggu', 'disetujui', 'ditolak', 'dipinjam', 'dikembalikan') NOT NULL DEFAULT 'menunggu',
+    status ENUM('menunggu', 'disetujui', 'ditolak', 'dipinjam', 'pengajuan_kembali', 'dikembalikan') NOT NULL DEFAULT 'menunggu',
     catatan_petugas VARCHAR(255) NULL,
     kondisi_kembali ENUM('baik', 'rusak_ringan', 'rusak_berat') NULL,
     disetujui_oleh INT UNSIGNED NULL,
