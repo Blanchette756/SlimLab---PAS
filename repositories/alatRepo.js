@@ -1,0 +1,90 @@
+import { db } from '../config/database.js';
+
+export async function daftarAlat({ cari = '', lokasi = '', status = '' } = {}) {
+    const syarat = [];
+    const params = [];
+
+    if (cari) {
+        syarat.push('(kode LIKE ? OR nama LIKE ?)');
+        params.push(`%${cari}%`, `%${cari}%`);
+    }
+    if (lokasi) {
+        syarat.push('lokasi_lab = ?');
+        params.push(lokasi);
+    }
+    if (status) {
+        syarat.push('status = ?');
+        params.push(status);
+    }
+
+    const klausaWhere = syarat.length > 0 ? `WHERE ${syarat.join(' AND ')}` : '';
+    const [rows] = await db().execute(
+        `SELECT id, kode, nama, kategori, lokasi_lab, stok_total, stok_tersedia, kondisi, status, diperbarui_pada
+         FROM alat
+         ${klausaWhere}
+         ORDER BY kode ASC`,
+        params
+    );
+    return rows;
+}
+
+export async function ringkasanAlat() {
+    const [rows] = await db().execute(
+        `SELECT COUNT(*) AS total_jenis,
+                COALESCE(SUM(stok_tersedia), 0) AS unit_tersedia,
+                COALESCE(SUM(CASE WHEN status = 'perbaikan' THEN 1 ELSE 0 END), 0) AS dalam_perbaikan
+         FROM alat`
+    );
+    const data = rows[0] || {};
+    return {
+        total_jenis: Number(data.total_jenis || 0),
+        unit_tersedia: Number(data.unit_tersedia || 0),
+        dalam_perbaikan: Number(data.dalam_perbaikan || 0)
+    };
+}
+
+export async function cariAlatDariId(id) {
+    const [rows] = await db().execute(
+        `SELECT id, kode, nama, kategori, lokasi_lab, stok_total, stok_tersedia, kondisi, status
+         FROM alat WHERE id = ? LIMIT 1`,
+        [id]
+    );
+    return rows[0] || null;
+}
+
+export async function cariAlatDariKode(kode) {
+    const [rows] = await db().execute(
+        `SELECT id, kode FROM alat WHERE UPPER(kode) = UPPER(?) LIMIT 1`,
+        [kode]
+    );
+    return rows[0] || null;
+}
+
+export async function tambahAlat(data) {
+    const stokTersedia = data.status === 'perbaikan' ? 0 : data.stokTotal;
+    const [hasil] = await db().execute(
+        `INSERT INTO alat (kode, nama, kategori, lokasi_lab, stok_total, stok_tersedia, kondisi, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+            data.kode.toUpperCase(),
+            data.nama,
+            data.kategori,
+            data.lokasiLab,
+            data.stokTotal,
+            stokTersedia,
+            data.kondisi,
+            data.status
+        ]
+    );
+    return cariAlatDariId(hasil.insertId);
+}
+
+export async function ubahStatusAlat(id, { kondisi, status, stokTersedia }) {
+    await db().execute(
+        `UPDATE alat
+         SET kondisi = ?, status = ?, stok_tersedia = ?
+         WHERE id = ?`,
+        [kondisi, status, stokTersedia, id]
+    );
+    return cariAlatDariId(id);
+}
