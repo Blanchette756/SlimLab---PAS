@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan &amp; Audit Log | SlimLab Sistem Peminjaman Alat Laboratorium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="tata-aplikasi">
+        <aside class="bilah-samping" aria-label="Navigasi Utama">
+            <section>
+                <header class="merek-aplikasi">
+                    <span class="ikon-merek" aria-hidden="true">SL</span>
+                    <header>
+                        <strong>SlimLab</strong>
+                        <span>Lab Teknik Komputer UBT</span>
+                    </header>
+                </header>
+                <p class="label-menu-samping">Menu Utama</p>
+                <nav>
+                    <ul class="navigasi-utama">
+                        <li><a href="/index.html">Daftar &amp; Stok Alat</a></li>
+                        <li><a href="/peminjaman.html">Peminjaman &amp; Kembali</a></li>
+                        <li id="menu-laporan"><a href="/laporan.html" aria-current="page">Laporan &amp; Audit Log</a></li>
+                    </ul>
+                </nav>
+            </section>
+
+            <section class="kartu-profil-samping" aria-label="Profil Pengguna">
+                <header class="info-profil-samping">
+                    <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
+                    <section class="detail-profil-samping">
+                        <strong id="sidebar-nama">Memuat...</strong>
+                        <span id="sidebar-peran">Memeriksa sesi</span>
+                    </section>
+                </header>
+                <button type="button" id="tombol-keluar" class="tombol-sekunder tombol-kecil">Keluar dari Sistem</button>
+            </section>
+        </aside>
+
+        <section class="ruang-kerja">
+            <header class="kepala-halaman">
+                <section>
+                    <h1>Laporan Peminjaman &amp; Audit Log</h1>
+                    <p>Rekapitulasi transaksi laboratorium, kondisi pengembalian alat, dan catatan perubahan status.</p>
+                </section>
+                <a id="tombol-unduh-csv" href="/api/laporan/csv" class="tombol-utama">Unduh Laporan CSV</a>
+            </header>
+
+            <p id="notifikasi-laporan" class="notifikasi" role="alert" hidden></p>
+
+            <section id="konten-laporan">
+                <section class="baris-metrik" aria-label="Ringkasan Operasional">
+                    <article class="kartu-metrik">
+                        <section>
+                            <span>Total Transaksi Peminjaman</span>
+                            <strong id="lap-total-transaksi">-</strong>
+                        </section>
+                        <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">TX</span>
+                    </article>
+                    <article class="kartu-metrik">
+                        <section>
+                            <span>Alat Sedang Dipinjam</span>
+                            <strong id="lap-sedang-dipinjam">-</strong>
+                        </section>
+                        <span class="ikon-metrik ikon-metrik-kuning" aria-hidden="true">ON</span>
+                    </article>
+                    <article class="kartu-metrik">
+                        <section>
+                            <span>Alat Perlu Perbaikan</span>
+                            <strong id="lap-perlu-perbaikan">-</strong>
+                        </section>
+                        <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">!</span>
+                    </article>
+                </section>
+
+                <section class="kartu-permukaan" aria-label="Rekap Transaksi Peminjaman" style="margin-top: 1.5rem;">
+                    <header class="kepala-kartu">
+                        <h2>Rekap Peminjaman Alat</h2>
+                        <form id="form-filter-laporan" class="bilah-alat-filter" style="padding: 0; border: none;">
+                            <fieldset>
+                                <label for="filter-dari" hidden>Dari Tanggal</label>
+                                <input id="filter-dari" name="dari" type="date">
+                            </fieldset>
+                            <fieldset>
+                                <label for="filter-sampai" hidden>Sampai Tanggal</label>
+                                <input id="filter-sampai" name="sampai" type="date">
+                            </fieldset>
+                            <button type="submit" class="tombol-sekunder tombol-kecil">Terapkan</button>
+                            <button type="button" id="tombol-reset-filter" class="tombol-sekunder tombol-kecil">Reset</button>
+                        </form>
+                    </header>
+
+                    <p id="status-muat-rekap" class="keadaan-muat">Memuat rekapitulasi peminjaman...</p>
+                    <p id="status-kosong-rekap" class="keadaan-kosong" hidden>Belum ada transaksi pada rentang tanggal yang dipilih.</p>
+
+                    <section id="wadah-tabel-rekap" class="wadah-tabel" hidden>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Peminjam</th>
+                                    <th>Alat &amp; Jumlah</th>
+                                    <th>Jadwal</th>
+                                    <th>Status</th>
+                                    <th>Kondisi Kembali</th>
+                                </tr>
+                            </thead>
+                            <tbody id="isi-tabel-rekap"></tbody>
+                        </table>
+                    </section>
+                </section>
+
+                <section class="kartu-permukaan" aria-label="Audit Log Perubahan Status" style="margin-top: 1.5rem;">
+                    <header class="kepala-kartu">
+                        <h2>Riwayat Audit Log Perubahan Status</h2>
+                    </header>
+
+                    <p id="status-muat-audit" class="keadaan-muat">Memuat catatan audit log...</p>
+                    <p id="status-kosong-audit" class="keadaan-kosong" hidden>Belum ada aktivitas tercatat di audit log.</p>
+
+                    <section id="wadah-tabel-audit" class="wadah-tabel" hidden>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Pengguna &amp; Peran</th>
+                                    <th>Aktivitas</th>
+                                    <th>Perubahan Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="isi-tabel-audit"></tbody>
+                        </table>
+                    </section>
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <script type="module" src="/js/laporan.js"></script>
+</body>
+</html>
