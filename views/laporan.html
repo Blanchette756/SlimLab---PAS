@@ -7,121 +7,117 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261216a">
+    <link rel="stylesheet" href="/css/styles.css?v=20261216c">
 </head>
 <body>
-    <main class="tata-aplikasi">
-        <aside class="bilah-samping" aria-label="Navigasi Utama">
+    <main class="wadah-bento">
+        <header class="bilah-atas">
+            <section class="merek-aplikasi">
+                <span class="ikon-merek" aria-hidden="true">SL</span>
+                <header>
+                    <strong>SlimLab</strong>
+                    <span>Lab Teknik Komputer UBT</span>
+                </header>
+            </section>
+
+            <nav class="nav-pill-track" aria-label="Navigasi Utama">
+                <ul class="navigasi-utama">
+                    <li><a href="/index.html">Daftar Alat &amp; Barang</a></li>
+                    <li><a href="/peminjaman.html">Peminjaman &amp; Kembali</a></li>
+                    <li id="menu-laporan"><a href="/laporan.html" aria-current="page">Laporan &amp; Audit Log</a></li>
+                </ul>
+            </nav>
+
+            <section class="pil-pengguna" aria-label="Profil Pengguna">
+                <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
+                <section class="detail-profil-atas">
+                    <strong id="sidebar-nama">Memuat...</strong>
+                    <span id="sidebar-peran">Memeriksa sesi</span>
+                </section>
+                <button type="button" id="tombol-keluar" class="tombol-keluar-pil">Keluar</button>
+            </section>
+        </header>
+
+        <header class="kepala-halaman">
             <section>
-                <header class="merek-aplikasi">
-                    <span class="ikon-merek" aria-hidden="true">SL</span>
-                    <header>
-                        <strong>SlimLab</strong>
-                        <span>Lab Teknik Komputer UBT</span>
-                    </header>
-                </header>
-                <p class="label-menu-samping">Menu Utama</p>
-                <nav>
-                    <ul class="navigasi-utama">
-                        <li><a href="/index.html">Daftar Alat &amp; Barang</a></li>
-                        <li><a href="/peminjaman.html">Peminjaman &amp; Kembali</a></li>
-                        <li id="menu-laporan"><a href="/laporan.html" aria-current="page">Laporan &amp; Audit Log</a></li>
-                    </ul>
-                </nav>
+                <h1>Laporan Peminjaman &amp; Audit Log</h1>
+                <p>Rekapitulasi peminjaman laboratorium, kondisi pengembalian alat, dan riwayat perubahan status.</p>
+            </section>
+            <a id="tombol-unduh-csv" href="/api/laporan/csv" class="tombol-putih">Unduh Laporan CSV</a>
+        </header>
+
+        <p id="notifikasi-laporan" class="notifikasi" role="alert" hidden></p>
+
+        <section id="konten-laporan" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <section class="baris-metrik" aria-label="Ringkasan Operasional">
+                <article class="kartu-metrik">
+                    <section>
+                        <span>Total Peminjaman</span>
+                        <strong id="lap-total-transaksi">-</strong>
+                    </section>
+                    <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+                    </span>
+                </article>
+                <article class="kartu-metrik">
+                    <section>
+                        <span>Alat Sedang Dipinjam</span>
+                        <strong id="lap-sedang-dipinjam">-</strong>
+                    </section>
+                    <span class="ikon-metrik ikon-metrik-kuning" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                    </span>
+                </article>
+                <article class="kartu-metrik">
+                    <section>
+                        <span>Alat Perlu Perbaikan</span>
+                        <strong id="lap-perlu-perbaikan">-</strong>
+                    </section>
+                    <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                </article>
             </section>
 
-            <section class="kartu-profil-samping" aria-label="Profil Pengguna">
-                <header class="info-profil-samping">
-                    <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
-                    <section class="detail-profil-samping">
-                        <strong id="sidebar-nama">Memuat...</strong>
-                        <span id="sidebar-peran">Memeriksa sesi</span>
-                    </section>
+            <section class="kartu-permukaan" aria-label="Rekap Peminjaman Alat">
+                <header class="kepala-kartu">
+                    <h2>Rekap Peminjaman Alat</h2>
+                    <form id="form-filter-laporan" class="bilah-alat-filter">
+                        <fieldset>
+                            <label for="filter-dari" hidden>Dari Tanggal</label>
+                            <input id="filter-dari" name="dari" type="date">
+                        </fieldset>
+                        <fieldset>
+                            <label for="filter-sampai" hidden>Sampai Tanggal</label>
+                            <input id="filter-sampai" name="sampai" type="date">
+                        </fieldset>
+                        <button type="submit" class="tombol-sekunder tombol-kecil">Terapkan</button>
+                        <button type="button" id="tombol-reset-filter" class="tombol-sekunder tombol-kecil">Reset</button>
+                    </form>
                 </header>
-                <button type="button" id="tombol-keluar" class="tombol-sekunder tombol-kecil">Keluar dari Sistem</button>
+
+                <p id="status-muat-rekap" class="keadaan-muat">Memuat rekapitulasi peminjaman...</p>
+                <p id="status-kosong-rekap" class="keadaan-kosong" hidden>Belum ada peminjaman pada rentang tanggal yang dipilih.</p>
+
+                <section id="wadah-tabel-rekap" class="wadah-tabel" hidden>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Peminjam</th>
+                                <th>Alat &amp; Jumlah</th>
+                                <th>Jadwal</th>
+                                <th>Status</th>
+                                <th>Kondisi Kembali</th>
+                            </tr>
+                        </thead>
+                        <tbody id="isi-tabel-rekap"></tbody>
+                    </table>
+                </section>
             </section>
-        </aside>
 
-        <section class="ruang-kerja">
-            <header class="kepala-halaman">
-                <section>
-                    <h1>Laporan Peminjaman &amp; Audit Log</h1>
-                    <p>Rekapitulasi transaksi laboratorium, kondisi pengembalian alat, dan catatan perubahan status.</p>
-                </section>
-                <a id="tombol-unduh-csv" href="/api/laporan/csv" class="tombol-utama">Unduh Laporan CSV</a>
-            </header>
-
-            <p id="notifikasi-laporan" class="notifikasi" role="alert" hidden></p>
-
-            <section id="konten-laporan">
-                <section class="baris-metrik" aria-label="Ringkasan Operasional">
-                    <article class="kartu-metrik">
-                        <section>
-                            <span>Total Transaksi Peminjaman</span>
-                            <strong id="lap-total-transaksi">-</strong>
-                        </section>
-                        <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
-                        </span>
-                    </article>
-                    <article class="kartu-metrik">
-                        <section>
-                            <span>Alat Sedang Dipinjam</span>
-                            <strong id="lap-sedang-dipinjam">-</strong>
-                        </section>
-                        <span class="ikon-metrik ikon-metrik-kuning" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-                        </span>
-                    </article>
-                    <article class="kartu-metrik">
-                        <section>
-                            <span>Alat Perlu Perbaikan</span>
-                            <strong id="lap-perlu-perbaikan">-</strong>
-                        </section>
-                        <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        </span>
-                    </article>
-                </section>
-
-                <section class="kartu-permukaan" aria-label="Rekap Transaksi Peminjaman" style="margin-top: 1.5rem;">
-                    <header class="kepala-kartu">
-                        <h2>Rekap Peminjaman Alat</h2>
-                        <form id="form-filter-laporan" class="bilah-alat-filter" style="padding: 0; border: none;">
-                            <fieldset>
-                                <label for="filter-dari" hidden>Dari Tanggal</label>
-                                <input id="filter-dari" name="dari" type="date">
-                            </fieldset>
-                            <fieldset>
-                                <label for="filter-sampai" hidden>Sampai Tanggal</label>
-                                <input id="filter-sampai" name="sampai" type="date">
-                            </fieldset>
-                            <button type="submit" class="tombol-sekunder tombol-kecil">Terapkan</button>
-                            <button type="button" id="tombol-reset-filter" class="tombol-sekunder tombol-kecil">Reset</button>
-                        </form>
-                    </header>
-
-                    <p id="status-muat-rekap" class="keadaan-muat">Memuat rekapitulasi peminjaman...</p>
-                    <p id="status-kosong-rekap" class="keadaan-kosong" hidden>Belum ada transaksi pada rentang tanggal yang dipilih.</p>
-
-                    <section id="wadah-tabel-rekap" class="wadah-tabel" hidden>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Kode</th>
-                                    <th>Peminjam</th>
-                                    <th>Alat &amp; Jumlah</th>
-                                    <th>Jadwal</th>
-                                    <th>Status</th>
-                                    <th>Kondisi Kembali</th>
-                                </tr>
-                            </thead>
-                            <tbody id="isi-tabel-rekap"></tbody>
-                        </table>
-                    </section>
-                </section>
-
-                <section class="kartu-permukaan" aria-label="Audit Log Perubahan Status" style="margin-top: 1.5rem;">
+            <section class="grid-laporan-bawah">
+                <section class="kartu-permukaan" aria-label="Audit Log Perubahan Status">
                     <header class="kepala-kartu">
                         <h2>Riwayat Audit Log Perubahan Status</h2>
                     </header>
@@ -144,7 +140,7 @@
                     </section>
                 </section>
 
-                <section id="seksi-kelola-pengguna" class="kartu-permukaan" aria-label="Kelola Akun Pengguna" style="margin-top: 1.5rem;" hidden>
+                <section id="seksi-kelola-pengguna" class="kartu-permukaan" aria-label="Kelola Akun Pengguna" hidden>
                     <header class="kepala-kartu">
                         <h2>Kelola Akun Pengguna</h2>
                     </header>
@@ -153,8 +149,7 @@
                             <thead>
                                 <tr>
                                     <th>NPM / NIP</th>
-                                    <th>Nama Lengkap</th>
-                                    <th>Email</th>
+                                    <th>Nama</th>
                                     <th>Peran</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
@@ -168,6 +163,6 @@
         </section>
     </main>
 
-    <script type="module" src="/js/laporan.js?v=20261216b"></script>
+    <script type="module" src="/js/laporan.js?v=20261216c"></script>
 </body>
 </html>

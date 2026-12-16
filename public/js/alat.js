@@ -6,21 +6,29 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js?v=20261216a';
+} from './api.js?v=20261216c';
 
 const inputCari = document.getElementById('input-cari');
-const filterLokasi = document.getElementById('filter-lokasi');
+const tabFilterLokasi = document.getElementById('tab-filter-lokasi');
 const filterStatus = document.getElementById('filter-status');
 const statusMuat = document.getElementById('status-muat-alat');
 const statusKosong = document.getElementById('status-kosong-alat');
-const wadahTabel = document.getElementById('wadah-tabel-alat');
-const isiTabel = document.getElementById('isi-tabel-alat');
+const wadahKartu = document.getElementById('wadah-tabel-alat');
 const footerTabel = document.getElementById('footer-tabel-alat');
 const notifikasiAlat = document.getElementById('notifikasi-alat');
 
+const skorKesiapan = document.getElementById('skor-kesiapan');
+const lencanaKesiapan = document.getElementById('lencana-kesiapan');
+const barKesiapan = document.getElementById('bar-kesiapan');
 const metrikJenis = document.getElementById('metrik-jenis');
 const metrikTersedia = document.getElementById('metrik-tersedia');
 const metrikPerbaikan = document.getElementById('metrik-perbaikan');
+
+const railKapasitas = document.getElementById('rail-kapasitas');
+const railBarKapasitas = document.getElementById('rail-bar-kapasitas');
+const railBulan = document.getElementById('rail-bulan');
+const railKalender = document.getElementById('rail-kalender');
+const railAktivitas = document.getElementById('rail-aktivitas');
 
 const tombolBukaTambah = document.getElementById('tombol-buka-tambah');
 const dialogTambah = document.getElementById('dialog-tambah-alat');
@@ -37,6 +45,7 @@ const labelAlatDipilih = document.getElementById('label-alat-dipilih');
 const tombolSimpanStatus = document.getElementById('tombol-simpan-status');
 
 let penggunaAktif = null;
+let lokasiAktif = '';
 let jedaCari = null;
 
 function buatLencana(status, kondisi) {
@@ -44,8 +53,90 @@ function buatLencana(status, kondisi) {
     const infoKondisi = formatStatus(kondisi);
     const span = document.createElement('span');
     span.className = `lencana ${infoStatus.kelas}`;
-    span.textContent = `${infoStatus.teks} • ${infoKondisi.teks}`;
+    const titik = document.createElement('span');
+    titik.className = 'titik-status';
+    titik.setAttribute('aria-hidden', 'true');
+    const teks = document.createElement('span');
+    teks.textContent = `${infoStatus.teks} • ${infoKondisi.teks}`;
+    span.append(titik, teks);
     return span;
+}
+
+function renderKalenderMingguIni() {
+    const sekarang = new Date();
+    const namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    railBulan.textContent = `Jadwal Minggu Ini • ${sekarang.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}`;
+    railKalender.textContent = '';
+
+    const hariMinggu = sekarang.getDay();
+    const selisihSenin = hariMinggu === 0 ? -6 : 1 - hariMinggu;
+    const senin = new Date(sekarang);
+    senin.setDate(sekarang.getDate() + selisihSenin);
+
+    for (let i = 0; i < 7; i += 1) {
+        const tgl = new Date(senin);
+        tgl.setDate(senin.getDate() + i);
+        const li = document.createElement('li');
+        if (tgl.toDateString() === sekarang.toDateString()) {
+            li.className = 'hari-ini';
+        }
+        const spanHari = document.createElement('span');
+        spanHari.textContent = namaHari[tgl.getDay()];
+        const strongTgl = document.createElement('strong');
+        strongTgl.textContent = String(tgl.getDate());
+        li.append(spanHari, strongTgl);
+        railKalender.appendChild(li);
+    }
+}
+
+async function muatAktivitasRail() {
+    railAktivitas.textContent = '';
+    try {
+        const hasil = await panggilApi('/api/peminjaman');
+        const daftar = (hasil.data || []).slice(0, 3);
+        if (daftar.length === 0) {
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.textContent = 'Belum ada aktivitas peminjaman tercatat.';
+            li.appendChild(span);
+            railAktivitas.appendChild(li);
+            return;
+        }
+
+        for (const item of daftar) {
+            const li = document.createElement('li');
+            const judul = document.createElement('strong');
+            judul.textContent = `${item.nama_alat} (${item.jumlah} unit)`;
+            const info = document.createElement('span');
+            const label = formatStatus(item.status).teks;
+            info.textContent = `${label} • ${item.nama_peminjam} • ${item.tanggal_pinjam}`;
+            li.append(judul, info);
+            railAktivitas.appendChild(li);
+        }
+    } catch {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = 'Aktivitas terbaru belum dapat dimuat.';
+        li.appendChild(span);
+        railAktivitas.appendChild(li);
+    }
+}
+
+function perbaruiTabLokasi(daftar) {
+    if (!daftar) return;
+    const ada = new Set(Array.from(tabFilterLokasi.querySelectorAll('button')).map((b) => b.dataset.lokasi || ''));
+    for (const alat of daftar) {
+        if (alat.lokasi_lab && !ada.has(alat.lokasi_lab)) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tombol-filter-tab';
+            btn.dataset.lokasi = alat.lokasi_lab;
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = alat.lokasi_lab;
+            tabFilterLokasi.appendChild(btn);
+            ada.add(alat.lokasi_lab);
+        }
+    }
 }
 
 function bukaDialogUbahStatus(alat) {
@@ -84,62 +175,105 @@ async function hapusAlat(alat) {
     }
 }
 
-function perbaruiOpsiLokasi(daftar) {
-    if (!daftar) return;
-    const ada = new Set(Array.from(filterLokasi.options).map((o) => o.value));
-    for (const alat of daftar) {
-        if (alat.lokasi_lab && !ada.has(alat.lokasi_lab)) {
-            const opt = document.createElement('option');
-            opt.value = alat.lokasi_lab;
-            opt.textContent = alat.lokasi_lab;
-            filterLokasi.appendChild(opt);
-            ada.add(alat.lokasi_lab);
-        }
-    }
+function renderRingkasan(ringkasan) {
+    const tersedia = Number(ringkasan.unit_tersedia ?? 0);
+    const totalStok = Number(ringkasan.total_stok ?? tersedia);
+    const perbaikan = Number(ringkasan.dalam_perbaikan ?? 0);
+    const totalJenis = Number(ringkasan.total_jenis ?? 0);
+    const persen = totalStok > 0 ? Math.round((tersedia / totalStok) * 100) : 0;
+
+    skorKesiapan.textContent = `${persen}%`;
+    barKesiapan.style.width = `${persen}%`;
+    lencanaKesiapan.className = persen >= 70 ? 'pil-status-lime' : 'pil-status-merah';
+    lencanaKesiapan.lastElementChild.textContent = persen >= 70 ? 'Optimal' : 'Stok Terbatas';
+
+    metrikTersedia.textContent = '';
+    const angkaTersedia = document.createTextNode(`${tersedia} `);
+    const kecilTotal = document.createElement('small');
+    kecilTotal.textContent = `/ ${totalStok} unit`;
+    metrikTersedia.append(angkaTersedia, kecilTotal);
+
+    metrikJenis.textContent = '';
+    const angkaJenis = document.createTextNode(`${totalJenis} `);
+    const kecilJenis = document.createElement('small');
+    kecilJenis.textContent = 'jenis';
+    metrikJenis.append(angkaJenis, kecilJenis);
+
+    metrikPerbaikan.textContent = `${perbaikan} dalam perbaikan`;
+
+    railKapasitas.textContent = '';
+    const railAngka = document.createTextNode(`${tersedia} `);
+    const railKecil = document.createElement('small');
+    railKecil.textContent = `/ ${totalStok} unit`;
+    railKapasitas.append(railAngka, railKecil);
+    railBarKapasitas.style.width = `${persen}%`;
 }
 
-function renderTabelAlat(daftar, ringkasan) {
-    perbaruiOpsiLokasi(daftar);
-    metrikJenis.textContent = String(ringkasan.total_jenis ?? 0);
-    metrikTersedia.textContent = `${ringkasan.unit_tersedia ?? 0} unit`;
-    metrikPerbaikan.textContent = String(ringkasan.dalam_perbaikan ?? 0);
+function renderKartuAlat(daftar, ringkasan) {
+    perbaruiTabLokasi(daftar);
+    renderRingkasan(ringkasan);
 
-    isiTabel.textContent = '';
+    wadahKartu.textContent = '';
 
     if (!daftar || daftar.length === 0) {
-        wadahTabel.hidden = true;
+        wadahKartu.hidden = true;
         statusKosong.hidden = false;
         footerTabel.textContent = 'Menampilkan 0 alat laboratorium';
         return;
     }
 
     statusKosong.hidden = true;
-    wadahTabel.hidden = false;
+    wadahKartu.hidden = false;
 
     const adalahPetugas = penggunaAktif && ['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran);
     const adalahAdmin = penggunaAktif && penggunaAktif.peran === 'admin';
 
     for (const alat of daftar) {
-        const tr = document.createElement('tr');
+        const kartu = document.createElement('article');
+        kartu.className = 'kartu-alat';
 
-        const tdKode = document.createElement('td');
-        tdKode.className = 'kode-mono';
-        tdKode.textContent = alat.kode;
+        const atas = document.createElement('header');
+        atas.className = 'atas-kartu-alat';
 
-        const tdNama = document.createElement('td');
-        tdNama.textContent = alat.nama;
+        const kode = document.createElement('span');
+        kode.className = 'kode-mono tag-kode-alat';
+        kode.textContent = alat.kode;
 
-        const tdLokasi = document.createElement('td');
-        tdLokasi.textContent = alat.lokasi_lab;
+        const lokasi = document.createElement('span');
+        lokasi.className = 'tag-lokasi-alat';
+        lokasi.textContent = `${alat.lokasi_lab} • ${alat.kategori}`;
 
-        const tdStok = document.createElement('td');
-        tdStok.textContent = `${alat.stok_tersedia} / ${alat.stok_total} unit`;
+        atas.append(kode, lokasi);
 
-        const tdStatus = document.createElement('td');
-        tdStatus.appendChild(buatLencana(alat.status, alat.kondisi));
+        const judul = document.createElement('h3');
+        judul.textContent = alat.nama;
 
-        const tdAksi = document.createElement('td');
-        tdAksi.className = 'aksi-tabel';
+        const statusWrap = document.createElement('section');
+        statusWrap.appendChild(buatLencana(alat.status, alat.kondisi));
+
+        const rasio = Number(alat.stok_total) > 0
+            ? Math.round((Number(alat.stok_tersedia) / Number(alat.stok_total)) * 100)
+            : 0;
+        const rel = document.createElement('section');
+        rel.className = 'batang-kecil';
+        rel.setAttribute('aria-hidden', 'true');
+        const isi = document.createElement('span');
+        isi.className = alat.status === 'perbaikan' ? 'isi-progres isi-progres-merah' : 'isi-progres isi-progres-lime';
+        isi.style.display = 'block';
+        isi.style.width = `${rasio}%`;
+        rel.appendChild(isi);
+
+        const bawah = document.createElement('footer');
+        bawah.className = 'bawah-kartu-alat';
+
+        const stok = document.createElement('span');
+        stok.className = 'angka-stok-kartu';
+        const stokSmall = document.createElement('small');
+        stokSmall.textContent = ` / ${alat.stok_total} unit`;
+        stok.append(document.createTextNode(String(alat.stok_tersedia)), stokSmall);
+
+        const aksi = document.createElement('section');
+        aksi.className = 'aksi-tabel';
 
         if (!adalahAdmin) {
             if (alat.status !== 'perbaikan' && Number(alat.stok_tersedia) > 0) {
@@ -147,14 +281,14 @@ function renderTabelAlat(daftar, ringkasan) {
                 tautan.className = 'tombol-utama tombol-kecil';
                 tautan.href = `/peminjaman.html?alat_id=${alat.id}`;
                 tautan.textContent = 'Ajukan Pinjam';
-                tdAksi.appendChild(tautan);
+                aksi.appendChild(tautan);
             } else {
                 const nonaktif = document.createElement('button');
                 nonaktif.type = 'button';
                 nonaktif.className = 'tombol-sekunder tombol-kecil';
                 nonaktif.disabled = true;
                 nonaktif.textContent = 'Tidak Tersedia';
-                tdAksi.appendChild(nonaktif);
+                aksi.appendChild(nonaktif);
             }
         }
 
@@ -177,11 +311,12 @@ function renderTabelAlat(daftar, ringkasan) {
             tombolHapus.textContent = 'Hapus';
             tombolHapus.addEventListener('click', () => hapusAlat(alat));
 
-            tdAksi.append(tombolEdit, tombolStatus, tombolHapus);
+            aksi.append(tombolEdit, tombolStatus, tombolHapus);
         }
 
-        tr.append(tdKode, tdNama, tdLokasi, tdStok, tdStatus, tdAksi);
-        isiTabel.appendChild(tr);
+        bawah.append(stok, aksi);
+        kartu.append(atas, judul, statusWrap, rel, bawah);
+        wadahKartu.appendChild(kartu);
     }
 
     footerTabel.textContent = `Menampilkan ${daftar.length} dari ${ringkasan.total_jenis ?? daftar.length} alat laboratorium`;
@@ -190,18 +325,18 @@ function renderTabelAlat(daftar, ringkasan) {
 async function muatAlat() {
     statusMuat.hidden = false;
     statusKosong.hidden = true;
-    wadahTabel.hidden = true;
+    wadahKartu.hidden = true;
     notifikasiAlat.hidden = true;
 
     const query = new URLSearchParams();
     if (inputCari.value.trim()) query.set('cari', inputCari.value.trim());
-    if (filterLokasi.value) query.set('lokasi', filterLokasi.value);
+    if (lokasiAktif) query.set('lokasi', lokasiAktif);
     if (filterStatus.value) query.set('status', filterStatus.value);
 
     try {
         const hasil = await panggilApi(`/api/alat?${query.toString()}`);
         statusMuat.hidden = true;
-        renderTabelAlat(hasil.data.daftar, hasil.data.ringkasan);
+        renderKartuAlat(hasil.data.daftar, hasil.data.ringkasan);
     } catch (error) {
         statusMuat.hidden = true;
         tampilkanNotifikasi(notifikasiAlat, error.message || 'Gagal memuat daftar alat');
@@ -218,7 +353,16 @@ inputCari.addEventListener('input', () => {
     jedaCari = setTimeout(muatAlat, 250);
 });
 
-filterLokasi.addEventListener('change', muatAlat);
+tabFilterLokasi.addEventListener('click', (peristiwa) => {
+    const tombol = peristiwa.target.closest('button[data-lokasi]');
+    if (!tombol) return;
+    tabFilterLokasi.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === tombol));
+    });
+    lokasiAktif = tombol.dataset.lokasi || '';
+    muatAlat();
+});
+
 filterStatus.addEventListener('change', muatAlat);
 
 tombolBukaTambah.addEventListener('click', () => {
@@ -302,10 +446,11 @@ if (!penggunaAktif) {
     location.replace('/login.html');
 } else {
     aturSidebar(penggunaAktif);
+    renderKalenderMingguIni();
 
     if (['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran)) {
         tombolBukaTambah.hidden = false;
     }
 
-    await muatAlat();
+    await Promise.all([muatAlat(), muatAktivitasRail()]);
 }

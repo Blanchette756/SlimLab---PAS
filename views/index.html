@@ -7,131 +7,153 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261216a">
+    <link rel="stylesheet" href="/css/styles.css?v=20261216c">
 </head>
 <body>
-    <main class="tata-aplikasi">
-        <aside class="bilah-samping" aria-label="Navigasi Utama">
-            <section>
-                <header class="merek-aplikasi">
-                    <span class="ikon-merek" aria-hidden="true">SL</span>
-                    <header>
-                        <strong>SlimLab</strong>
-                        <span>Lab Teknik Komputer UBT</span>
+    <main class="wadah-bento">
+        <header class="bilah-atas">
+            <section class="merek-aplikasi">
+                <span class="ikon-merek" aria-hidden="true">SL</span>
+                <header>
+                    <strong>SlimLab</strong>
+                    <span>Lab Teknik Komputer UBT</span>
+                </header>
+            </section>
+
+            <nav class="nav-pill-track" aria-label="Navigasi Utama">
+                <ul class="navigasi-utama">
+                    <li><a href="/index.html" aria-current="page">Daftar Alat &amp; Barang</a></li>
+                    <li><a href="/peminjaman.html">Peminjaman &amp; Kembali</a></li>
+                    <li id="menu-laporan" hidden><a href="/laporan.html">Laporan &amp; Audit Log</a></li>
+                </ul>
+            </nav>
+
+            <section class="pil-pengguna" aria-label="Profil Pengguna">
+                <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
+                <section class="detail-profil-atas">
+                    <strong id="sidebar-nama">Memuat...</strong>
+                    <span id="sidebar-peran">Memeriksa sesi</span>
+                </section>
+                <button type="button" id="tombol-keluar" class="tombol-keluar-pil">Keluar</button>
+            </section>
+        </header>
+
+        <p id="notifikasi-alat" class="notifikasi" role="alert" hidden></p>
+
+        <section class="bento-utama">
+            <section class="kolom-kiri-bento">
+                <section class="baris-atas-bento" aria-label="Ringkasan Inventaris Alat">
+                    <section class="tumpuk-kesiapan">
+                        <article class="kartu-bento kartu-kesiapan">
+                            <header class="kepala-kesiapan">
+                                <section>
+                                    <strong id="skor-kesiapan" class="angka-skor">-</strong>
+                                    <span class="label-skor">Kesiapan Alat Laboratorium</span>
+                                </section>
+                                <span id="lencana-kesiapan" class="pil-status-lime">
+                                    <span class="titik-status" aria-hidden="true"></span>
+                                    <span>Memuat</span>
+                                </span>
+                            </header>
+                            <section class="rel-progres" aria-hidden="true">
+                                <span id="bar-kesiapan" class="isi-progres" style="display: block; width: 0%;"></span>
+                            </section>
+                        </article>
+
+                        <form id="form-filter-alat" class="dok-cari">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <label for="input-cari" hidden>Cari kode atau nama alat</label>
+                            <input id="input-cari" type="search" placeholder="Cari kode, nama alat, atau lokasi lab...">
+                        </form>
+                    </section>
+
+                    <article class="kartu-bento kartu-stat-bento">
+                        <header class="kepala-stat-bento">
+                            <h2 class="judul-stat-bento">Unit Siap Dipinjam</h2>
+                            <a href="/peminjaman.html" class="ikon-panah-bento" aria-label="Buka halaman peminjaman">↗</a>
+                        </header>
+                        <span class="pil-status-lime">
+                            <span class="titik-status" aria-hidden="true"></span>
+                            <span>Stok Tersedia Aktif</span>
+                        </span>
+                        <p id="metrik-tersedia" class="nilai-stat-besar">-</p>
+                    </article>
+
+                    <article class="kartu-bento kartu-stat-bento">
+                        <header class="kepala-stat-bento">
+                            <h2 class="judul-stat-bento">Inventaris &amp; Perbaikan</h2>
+                            <a href="/peminjaman.html" class="ikon-panah-bento" aria-label="Lihat status alat">↗</a>
+                        </header>
+                        <span class="pil-status-merah">
+                            <span class="titik-status" aria-hidden="true"></span>
+                            <span id="metrik-perbaikan">0 perbaikan</span>
+                        </span>
+                        <p id="metrik-jenis" class="nilai-stat-besar">-</p>
+                    </article>
+                </section>
+
+                <section class="kartu-bento" aria-label="Katalog Inventaris Alat">
+                    <header class="kepala-katalog-bento">
+                        <section>
+                            <h1>Katalog &amp; Inventaris Alat Laboratorium</h1>
+                            <p>Pilih perangkat yang tersedia untuk diajukan, atau kelola inventaris sesuai hak akses.</p>
+                        </section>
+                        <button type="button" id="tombol-buka-tambah" class="tombol-utama tombol-kecil" hidden>+ Tambah Alat</button>
                     </header>
-                </header>
-                <p class="label-menu-samping">Menu Utama</p>
-                <nav>
-                    <ul class="navigasi-utama">
-                        <li><a href="/index.html" aria-current="page">Daftar Alat &amp; Barang</a></li>
-                        <li><a href="/peminjaman.html">Peminjaman &amp; Kembali</a></li>
-                        <li id="menu-laporan" hidden><a href="/laporan.html">Laporan &amp; Audit Log</a></li>
-                    </ul>
-                </nav>
-            </section>
 
-            <section class="kartu-profil-samping" aria-label="Profil Pengguna">
-                <header class="info-profil-samping">
-                    <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
-                    <section class="detail-profil-samping">
-                        <strong id="sidebar-nama">Memuat...</strong>
-                        <span id="sidebar-peran">Memeriksa sesi</span>
+                    <section class="baris-filter-bento">
+                        <nav id="tab-filter-lokasi" class="tab-filter-status" aria-label="Filter lokasi laboratorium">
+                            <button type="button" class="tombol-filter-tab" data-lokasi="" aria-pressed="true">Semua Lab</button>
+                            <button type="button" class="tombol-filter-tab" data-lokasi="Lab Elektronika" aria-pressed="false">Lab Elektronika</button>
+                            <button type="button" class="tombol-filter-tab" data-lokasi="Lab Embedded" aria-pressed="false">Lab Embedded</button>
+                            <button type="button" class="tombol-filter-tab" data-lokasi="Lab Jaringan" aria-pressed="false">Lab Jaringan</button>
+                        </nav>
+
+                        <fieldset>
+                            <label for="filter-status" hidden>Status Alat</label>
+                            <select id="filter-status" class="select-pil-kecil">
+                                <option value="">Status: Semua</option>
+                                <option value="tersedia">Tersedia</option>
+                                <option value="dipinjam">Dipinjam</option>
+                                <option value="perbaikan">Perbaikan</option>
+                            </select>
+                        </fieldset>
                     </section>
-                </header>
-                <button type="button" id="tombol-keluar" class="tombol-sekunder tombol-kecil">Keluar dari Sistem</button>
-            </section>
-        </aside>
 
-        <section class="ruang-kerja">
-            <header class="kepala-halaman">
+                    <p id="status-muat-alat" class="keadaan-muat">Memuat daftar alat laboratorium...</p>
+                    <p id="status-kosong-alat" class="keadaan-kosong" hidden>Tidak ada alat yang cocok dengan filter pencarian.</p>
+
+                    <section id="wadah-tabel-alat" class="grid-kartu-alat" hidden></section>
+
+                    <footer id="footer-tabel-alat" class="footer-tabel">
+                        Memuat ringkasan inventaris...
+                    </footer>
+                </section>
+            </section>
+
+            <aside class="kartu-bento panel-kanan-bento" aria-label="Status Operasional Lab">
                 <section>
-                    <h1>Daftar Alat Laboratorium</h1>
-                    <p>Periksa stok unit tersedia, lokasi lab, dan kondisi sebelum mengajukan peminjaman.</p>
-                </section>
-                <button type="button" id="tombol-buka-tambah" class="tombol-utama" hidden>+ Tambah Alat</button>
-            </header>
-
-            <p id="notifikasi-alat" class="notifikasi" role="alert" hidden></p>
-
-            <section class="baris-metrik" aria-label="Ringkasan Inventaris Alat">
-                <article class="kartu-metrik">
-                    <section>
-                        <span>Jenis Alat Terdaftar</span>
-                        <strong id="metrik-jenis">-</strong>
+                    <p class="label-bagian-rail">Status Operasional Lab</p>
+                    <p id="rail-kapasitas" class="nilai-stat-besar">-</p>
+                    <p class="label-skor">Unit siap digunakan dari total inventaris</p>
+                    <section class="rel-progres" style="margin-top: 0.75rem;" aria-hidden="true">
+                        <span id="rail-bar-kapasitas" class="isi-progres isi-progres-lime" style="display: block; width: 0%;"></span>
                     </section>
-                    <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-                    </span>
-                </article>
-                <article class="kartu-metrik">
-                    <section>
-                        <span>Unit Siap Dipinjam</span>
-                        <strong id="metrik-tersedia">-</strong>
-                    </section>
-                    <span class="ikon-metrik ikon-metrik-hijau" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
-                    </span>
-                </article>
-                <article class="kartu-metrik">
-                    <section>
-                        <span>Dalam Perbaikan</span>
-                        <strong id="metrik-perbaikan">-</strong>
-                    </section>
-                    <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    </span>
-                </article>
-            </section>
-
-            <section class="kartu-permukaan" aria-label="Tabel Inventaris Alat">
-                <form id="form-filter-alat" class="bilah-alat-filter">
-                    <fieldset class="kolom-cari">
-                        <label for="input-cari" hidden>Cari kode atau nama alat</label>
-                        <input id="input-cari" type="search" placeholder="Cari kode atau nama alat...">
-                    </fieldset>
-                    <fieldset>
-                        <label for="filter-lokasi" hidden>Lokasi Lab</label>
-                        <select id="filter-lokasi">
-                            <option value="">Lokasi: Semua Lab</option>
-                            <option value="Lab Elektronika">Lab Elektronika</option>
-                            <option value="Lab Embedded">Lab Embedded</option>
-                            <option value="Lab Jaringan">Lab Jaringan</option>
-                        </select>
-                    </fieldset>
-                    <fieldset>
-                        <label for="filter-status" hidden>Status Alat</label>
-                        <select id="filter-status">
-                            <option value="">Status: Semua</option>
-                            <option value="tersedia">Tersedia</option>
-                            <option value="dipinjam">Dipinjam</option>
-                            <option value="perbaikan">Perbaikan</option>
-                        </select>
-                    </fieldset>
-                </form>
-
-                <p id="status-muat-alat" class="keadaan-muat">Memuat daftar alat laboratorium...</p>
-                <p id="status-kosong-alat" class="keadaan-kosong" hidden>Tidak ada alat yang cocok dengan filter pencarian.</p>
-
-                <section id="wadah-tabel-alat" class="wadah-tabel" hidden>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Kode</th>
-                                <th>Nama Alat Laboratorium</th>
-                                <th>Lokasi Lab</th>
-                                <th>Tersedia</th>
-                                <th>Status &amp; Kondisi</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="isi-tabel-alat"></tbody>
-                    </table>
                 </section>
 
-                <footer id="footer-tabel-alat" class="footer-tabel">
-                    Memuat ringkasan inventaris...
-                </footer>
-            </section>
+                <section>
+                    <p id="rail-bulan" class="label-bagian-rail">Jadwal Minggu Ini</p>
+                    <ul id="rail-kalender" class="strip-kalender"></ul>
+                </section>
+
+                <section class="kotak-aktivitas">
+                    <p class="label-bagian-rail" style="margin-bottom: 0;">Aktivitas Peminjaman Terbaru</p>
+                    <ul id="rail-aktivitas" class="daftar-aktivitas-rail">
+                        <li><span>Memuat aktivitas peminjaman...</span></li>
+                    </ul>
+                    <a href="/peminjaman.html" class="tombol-putih">Buka Peminjaman &amp; Kembali →</a>
+                </section>
+            </aside>
         </section>
     </main>
 
@@ -146,7 +168,7 @@
             <section class="baris-dua-kolom">
                 <fieldset>
                     <label for="tambah-kode">Kode Alat</label>
-                    <input id="tambah-kode" name="kode" type="text" placeholder="Contoh: LOG-06" required>
+                    <input id="tambah-kode" name="kode" type="text" placeholder="Contoh: LAB-06" required>
                     <p id="error-kode" class="pesan-error-field"></p>
                 </fieldset>
                 <fieldset>
@@ -222,6 +244,6 @@
         </form>
     </dialog>
 
-    <script type="module" src="/js/alat.js?v=20261216a"></script>
+    <script type="module" src="/js/alat.js?v=20261216c"></script>
 </body>
 </html>

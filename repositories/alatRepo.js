@@ -32,6 +32,7 @@ export async function daftarAlat({ cari = '', lokasi = '', status = '' } = {}) {
 export async function ringkasanAlat() {
     const [rows] = await db().execute(
         `SELECT COUNT(*) AS total_jenis,
+                COALESCE(SUM(stok_total), 0) AS total_stok,
                 COALESCE(SUM(stok_tersedia), 0) AS unit_tersedia,
                 COALESCE(SUM(CASE WHEN status = 'perbaikan' THEN 1 ELSE 0 END), 0) AS dalam_perbaikan
          FROM alat`
@@ -39,6 +40,7 @@ export async function ringkasanAlat() {
     const data = rows[0] || {};
     return {
         total_jenis: Number(data.total_jenis || 0),
+        total_stok: Number(data.total_stok || 0),
         unit_tersedia: Number(data.unit_tersedia || 0),
         dalam_perbaikan: Number(data.dalam_perbaikan || 0)
     };

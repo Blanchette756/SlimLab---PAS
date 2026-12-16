@@ -5,7 +5,7 @@ import {
     tampilkanNotifikasi,
     labelPeran,
     formatStatus
-} from './api.js?v=20261216b';
+} from './api.js?v=20261216c';
 
 const kontenLaporan = document.getElementById('konten-laporan');
 const notifLaporan = document.getElementById('notifikasi-laporan');
@@ -206,10 +206,15 @@ async function muatDaftarPengguna() {
             tdNpm.textContent = u.npm_atau_nip;
 
             const tdNama = document.createElement('td');
-            tdNama.textContent = u.nama;
-
-            const tdEmail = document.createElement('td');
-            tdEmail.textContent = u.email;
+            const namaEl = document.createElement('strong');
+            namaEl.style.display = 'block';
+            namaEl.textContent = u.nama;
+            const emailEl = document.createElement('span');
+            emailEl.style.display = 'block';
+            emailEl.style.fontSize = '0.75rem';
+            emailEl.style.color = '#9CA3AF';
+            emailEl.textContent = u.email;
+            tdNama.append(namaEl, emailEl);
 
             const tdPeran = document.createElement('td');
             const selectPeran = document.createElement('select');
@@ -280,7 +285,7 @@ async function muatDaftarPengguna() {
 
             tdAksi.append(btnSimpan, btnHapus);
 
-            tr.append(tdNpm, tdNama, tdEmail, tdPeran, tdStatus, tdAksi);
+            tr.append(tdNpm, tdNama, tdPeran, tdStatus, tdAksi);
             isiTabelPengguna.appendChild(tr);
         }
     } catch (error) {

@@ -6,7 +6,7 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js?v=20261216b';
+} from './api.js?v=20261216c';
 
 const selectAlat = document.getElementById('select-alat');
 const formPengajuan = document.getElementById('form-pengajuan');
@@ -110,7 +110,7 @@ function renderTabelPeminjaman(daftar) {
         const npmPeminjam = document.createElement('span');
         npmPeminjam.style.display = 'block';
         npmPeminjam.style.fontSize = '0.75rem';
-        npmPeminjam.style.color = '#475569';
+        npmPeminjam.style.color = '#9CA3AF';
         npmPeminjam.textContent = item.npm_atau_nip;
         tdPeminjam.append(namaPeminjam, npmPeminjam);
 
@@ -120,7 +120,7 @@ function renderTabelPeminjaman(daftar) {
         const jadwal = document.createElement('span');
         jadwal.style.display = 'block';
         jadwal.style.fontSize = '0.75rem';
-        jadwal.style.color = '#475569';
+        jadwal.style.color = '#9CA3AF';
         jadwal.textContent = `${item.tanggal_pinjam} s/d ${item.tanggal_kembali}`;
         tdAlat.append(infoAlat, jadwal);
 
@@ -255,13 +255,13 @@ function renderTabelPeminjaman(daftar) {
         } else if (!adalahPetugas && item.status === 'pengajuan_kembali') {
             const ket = document.createElement('span');
             ket.style.fontSize = '0.8125rem';
-            ket.style.color = '#92400E';
+            ket.style.color = '#FBBF24';
             ket.textContent = 'Menunggu cek & persetujuan petugas';
             tdAksi.appendChild(ket);
         } else {
             const ket = document.createElement('span');
             ket.style.fontSize = '0.8125rem';
-            ket.style.color = '#475569';
+            ket.style.color = '#9CA3AF';
             if (item.kondisi_kembali) {
                 ket.textContent = `Kondisi: ${formatStatus(item.kondisi_kembali).teks}`;
             } else if (item.catatan_petugas) {

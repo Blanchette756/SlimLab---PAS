@@ -81,7 +81,7 @@ export function aturSidebar(pengguna) {
     }
 
     if (tombolKeluar) {
-        tombolKeluar.textContent = 'Keluar dari Sistem';
+        tombolKeluar.textContent = 'Keluar';
         tombolKeluar.addEventListener('click', keluarSesi);
     }
 }

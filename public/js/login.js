@@ -1,4 +1,4 @@
-import { panggilApi, ambilSesi, tampilkanNotifikasi, tandaiError, bersihkanError } from './api.js?v=20261216a';
+import { panggilApi, ambilSesi, tampilkanNotifikasi, tandaiError, bersihkanError } from './api.js?v=20261216c';
 
 const tabMasuk = document.getElementById('tab-masuk');
 const tabDaftar = document.getElementById('tab-daftar');
