@@ -88,6 +88,38 @@ export async function ubahPengguna(id, { peran, aktif }) {
     return rows[0] || null;
 }
 
+export async function cariPenggunaDariId(id) {
+    const [rows] = await db().execute(
+        `SELECT id, npm_atau_nip, nama, email, peran, aktif
+         FROM pengguna WHERE id = ? LIMIT 1`,
+        [id]
+    );
+    return rows[0] || null;
+}
+
+export async function jumlahPeminjamanPengguna(penggunaId) {
+    const [rows] = await db().execute(
+        `SELECT COUNT(*) AS total FROM peminjaman WHERE pengguna_id = ?`,
+        [penggunaId]
+    );
+    return Number(rows[0]?.total || 0);
+}
+
+export async function hapusPengguna(id) {
+    const koneksi = await db().getConnection();
+    try {
+        await koneksi.beginTransaction();
+        await koneksi.execute(`UPDATE audit_log SET pengguna_id = NULL WHERE pengguna_id = ?`, [id]);
+        await koneksi.execute(`DELETE FROM pengguna WHERE id = ?`, [id]);
+        await koneksi.commit();
+    } catch (error) {
+        await koneksi.rollback();
+        throw error;
+    } finally {
+        koneksi.release();
+    }
+}
+
 export async function hapusLoginGagal(ip, identitas) {
     await db().execute(
         `DELETE FROM percobaan_login WHERE ip_address = ? AND LOWER(identitas) = LOWER(?)`,

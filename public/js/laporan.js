@@ -234,6 +234,8 @@ async function muatDaftarPengguna() {
             tdStatus.appendChild(selectStatus);
 
             const tdAksi = document.createElement('td');
+            tdAksi.className = 'aksi-tabel';
+
             const btnSimpan = document.createElement('button');
             btnSimpan.type = 'button';
             btnSimpan.className = 'tombol-utama tombol-kecil';
@@ -249,13 +251,34 @@ async function muatDaftarPengguna() {
                         })
                     });
                     tampilkanNotifikasi(notifLaporan, `Akun ${u.nama} diperbarui`, 'sukses');
+                    await muatLaporan();
                 } catch (error) {
                     tampilkanNotifikasi(notifLaporan, error.message);
                 } finally {
                     btnSimpan.disabled = false;
                 }
             });
-            tdAksi.appendChild(btnSimpan);
+
+            const btnHapus = document.createElement('button');
+            btnHapus.type = 'button';
+            btnHapus.className = 'tombol-bahaya tombol-kecil';
+            btnHapus.textContent = 'Hapus';
+            btnHapus.addEventListener('click', async () => {
+                if (!confirm(`Hapus akun ${u.nama} (${u.npm_atau_nip}) secara permanen?`)) return;
+                btnHapus.disabled = true;
+                try {
+                    const resHapus = await panggilApi(`/api/laporan/pengguna/${u.id}`, {
+                        method: 'DELETE'
+                    });
+                    tampilkanNotifikasi(notifLaporan, resHapus.pesan, 'sukses');
+                    await Promise.all([muatDaftarPengguna(), muatLaporan()]);
+                } catch (error) {
+                    tampilkanNotifikasi(notifLaporan, error.message);
+                    btnHapus.disabled = false;
+                }
+            });
+
+            tdAksi.append(btnSimpan, btnHapus);
 
             tr.append(tdNpm, tdNama, tdEmail, tdPeran, tdStatus, tdAksi);
             isiTabelPengguna.appendChild(tr);

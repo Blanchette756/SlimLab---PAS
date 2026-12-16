@@ -4,7 +4,13 @@ import { wajibLogin, wajibPeran } from '../middleware/autentikasi.js';
 import { ringkasanAlat } from '../repositories/alatRepo.js';
 import { daftarPeminjaman, ringkasanLaporan } from '../repositories/peminjamanRepo.js';
 import { daftarAudit, catatAudit } from '../repositories/auditRepo.js';
-import { daftarPengguna, ubahPengguna } from '../repositories/penggunaRepo.js';
+import {
+    daftarPengguna,
+    ubahPengguna,
+    cariPenggunaDariId,
+    jumlahPeminjamanPengguna,
+    hapusPengguna
+} from '../repositories/penggunaRepo.js';
 
 const router = Router();
 const PERAN_VALID = ['mahasiswa', 'petugas', 'kepala_lab'];
@@ -149,6 +155,44 @@ router.patch('/pengguna/:id', wajibLogin, wajibPeran('admin'), async (req, res) 
     } catch (error) {
         catatError(error, 'ubah pengguna');
         return kirimError(res, 500, 'Gagal memperbarui pengguna');
+    }
+});
+
+router.delete('/pengguna/:id', wajibLogin, wajibPeran('admin'), async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return kirimError(res, 400, 'ID pengguna tidak valid');
+    }
+
+    try {
+        const target = await cariPenggunaDariId(id);
+        if (!target) {
+            return kirimError(res, 404, 'Pengguna tidak ditemukan');
+        }
+
+        const totalPinjam = await jumlahPeminjamanPengguna(id);
+        if (totalPinjam > 0) {
+            return kirimError(res, 409, 'Akun tidak dapat dihapus karena masih memiliki riwayat peminjaman. Ubah status menjadi Nonaktif.');
+        }
+
+        await hapusPengguna(id);
+        await catatAudit(null, {
+            adminId: req.session.pengguna.id,
+            aksi: 'HAPUS_PENGGUNA',
+            entitas: 'pengguna',
+            entitasId: id,
+            statusSebelum: target.peran,
+            statusSesudah: 'dihapus',
+            keterangan: `Admin menghapus akun ${target.nama} (${target.npm_atau_nip})`
+        });
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: `Akun ${target.nama} berhasil dihapus`
+        });
+    } catch (error) {
+        catatError(error, 'hapus pengguna');
+        return kirimError(res, 500, 'Gagal menghapus pengguna');
     }
 });
 

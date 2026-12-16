@@ -24,9 +24,9 @@ export async function daftarAudit(batas = 100) {
     const [rows] = await db().query(
         `SELECT a.id, a.aksi, a.entitas, a.entitas_id, a.status_sebelum, a.status_sesudah,
                 a.keterangan, a.dibuat_pada,
-                COALESCE(p.nama, adm.nama) AS nama_pengguna,
-                COALESCE(p.peran, 'admin') AS peran,
-                COALESCE(p.npm_atau_nip, 'ADMIN') AS npm_atau_nip
+                COALESCE(p.nama, adm.nama, 'Pengguna Dihapus') AS nama_pengguna,
+                COALESCE(p.peran, CASE WHEN a.admin_id IS NOT NULL THEN 'admin' ELSE 'mahasiswa' END) AS peran,
+                COALESCE(p.npm_atau_nip, CASE WHEN a.admin_id IS NOT NULL THEN 'ADMIN' ELSE '-' END) AS npm_atau_nip
          FROM audit_log a
          LEFT JOIN pengguna p ON p.id = a.pengguna_id
          LEFT JOIN admin adm ON adm.id = a.admin_id
