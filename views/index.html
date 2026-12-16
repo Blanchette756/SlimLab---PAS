@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261216c">
+    <link rel="stylesheet" href="/css/styles.css?v=20261216d">
 </head>
 <body>
     <main class="wadah-bento">
@@ -55,15 +55,12 @@
                                     <span>Memuat</span>
                                 </span>
                             </header>
-                            <section class="rel-progres" aria-hidden="true">
-                                <span id="bar-kesiapan" class="isi-progres" style="display: block; width: 0%;"></span>
-                            </section>
+                            <progress id="bar-kesiapan" class="progres-bento" max="100" value="0"></progress>
                         </article>
 
                         <form id="form-filter-alat" class="dok-cari">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <label for="input-cari" hidden>Cari kode atau nama alat</label>
-                            <input id="input-cari" type="search" placeholder="Cari kode, nama alat, atau lokasi lab...">
+                            <label for="input-cari" hidden>Cari nama alat atau lokasi lab</label>
+                            <input id="input-cari" type="search" placeholder="Cari nama alat atau lokasi lab...">
                         </form>
                     </section>
 
@@ -104,9 +101,6 @@
                     <section class="baris-filter-bento">
                         <nav id="tab-filter-lokasi" class="tab-filter-status" aria-label="Filter lokasi laboratorium">
                             <button type="button" class="tombol-filter-tab" data-lokasi="" aria-pressed="true">Semua Lab</button>
-                            <button type="button" class="tombol-filter-tab" data-lokasi="Lab Elektronika" aria-pressed="false">Lab Elektronika</button>
-                            <button type="button" class="tombol-filter-tab" data-lokasi="Lab Embedded" aria-pressed="false">Lab Embedded</button>
-                            <button type="button" class="tombol-filter-tab" data-lokasi="Lab Jaringan" aria-pressed="false">Lab Jaringan</button>
                         </nav>
 
                         <fieldset>
@@ -136,9 +130,7 @@
                     <p class="label-bagian-rail">Status Operasional Lab</p>
                     <p id="rail-kapasitas" class="nilai-stat-besar">-</p>
                     <p class="label-skor">Unit siap digunakan dari total inventaris</p>
-                    <section class="rel-progres" style="margin-top: 0.75rem;" aria-hidden="true">
-                        <span id="rail-bar-kapasitas" class="isi-progres isi-progres-lime" style="display: block; width: 0%;"></span>
-                    </section>
+                    <progress id="rail-bar-kapasitas" class="progres-bento progres-lime rail-jarak-progres" max="100" value="0"></progress>
                 </section>
 
                 <section>
@@ -147,7 +139,10 @@
                 </section>
 
                 <section class="kotak-aktivitas">
-                    <p class="label-bagian-rail" style="margin-bottom: 0;">Aktivitas Peminjaman Terbaru</p>
+                    <header class="kepala-aktivitas-rail">
+                        <p id="judul-aktivitas-rail" class="label-bagian-rail">Aktivitas Peminjaman Terbaru</p>
+                        <button type="button" id="tombol-reset-jadwal" class="tombol-reset-jadwal" hidden>Lihat Semua</button>
+                    </header>
                     <ul id="rail-aktivitas" class="daftar-aktivitas-rail">
                         <li><span>Memuat aktivitas peminjaman...</span></li>
                     </ul>
@@ -165,21 +160,10 @@
         <p id="notif-dialog-tambah" class="notifikasi" role="alert" hidden></p>
         <form id="form-tambah-alat" novalidate>
             <input type="hidden" name="id" id="form-alat-id" value="">
-            <section class="baris-dua-kolom">
-                <fieldset>
-                    <label for="tambah-kode">Kode Alat</label>
-                    <input id="tambah-kode" name="kode" type="text" placeholder="Contoh: LAB-06" required>
-                    <p id="error-kode" class="pesan-error-field"></p>
-                </fieldset>
-                <fieldset>
-                    <label for="tambah-stok">Stok Total</label>
-                    <input id="tambah-stok" name="stok_total" type="number" min="1" max="500" value="1" required>
-                    <p id="error-stok_total" class="pesan-error-field"></p>
-                </fieldset>
-            </section>
+            <input type="hidden" name="kode" id="tambah-kode" value="">
             <fieldset>
                 <label for="tambah-nama">Nama Alat</label>
-                <input id="tambah-nama" name="nama" type="text" placeholder="Nama lengkap alat laboratorium" required>
+                <input id="tambah-nama" name="nama" type="text" placeholder="Contoh: Mikrokontroler ESP32 DevKit V1" required>
                 <p id="error-nama" class="pesan-error-field"></p>
             </fieldset>
             <section class="baris-dua-kolom">
@@ -189,11 +173,16 @@
                     <p id="error-kategori" class="pesan-error-field"></p>
                 </fieldset>
                 <fieldset>
-                    <label for="tambah-lokasi">Lokasi Lab</label>
-                    <input id="tambah-lokasi" name="lokasi_lab" type="text" placeholder="Lab Elektronika" required>
-                    <p id="error-lokasi_lab" class="pesan-error-field"></p>
+                    <label for="tambah-stok">Stok Total</label>
+                    <input id="tambah-stok" name="stok_total" type="number" min="1" max="500" value="1" required>
+                    <p id="error-stok_total" class="pesan-error-field"></p>
                 </fieldset>
             </section>
+            <fieldset>
+                <label for="tambah-lokasi">Lokasi Lab</label>
+                <input id="tambah-lokasi" name="lokasi_lab" type="text" placeholder="Contoh: Lab Teknik Komputer" required>
+                <p id="error-lokasi_lab" class="pesan-error-field"></p>
+            </fieldset>
             <section class="baris-dua-kolom">
                 <fieldset>
                     <label for="tambah-kondisi">Kondisi</label>
@@ -244,6 +233,6 @@
         </form>
     </dialog>
 
-    <script type="module" src="/js/alat.js?v=20261216c"></script>
+    <script type="module" src="/js/alat.js?v=20261216d"></script>
 </body>
 </html>

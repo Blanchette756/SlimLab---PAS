@@ -5,7 +5,7 @@ import {
     tampilkanNotifikasi,
     labelPeran,
     formatStatus
-} from './api.js?v=20261216c';
+} from './api.js?v=20261216d';
 
 const kontenLaporan = document.getElementById('konten-laporan');
 const notifLaporan = document.getElementById('notifikasi-laporan');
@@ -68,7 +68,7 @@ function renderRekap(daftar) {
         tdPeminjam.textContent = `${item.nama_peminjam} (${item.npm_atau_nip})`;
 
         const tdAlat = document.createElement('td');
-        tdAlat.textContent = `${item.kode_alat} (${item.jumlah} unit)`;
+        tdAlat.textContent = `${item.nama_alat} (${item.jumlah} unit)`;
 
         const tdJadwal = document.createElement('td');
         tdJadwal.textContent = `${item.tanggal_pinjam} s/d ${item.tanggal_kembali}`;

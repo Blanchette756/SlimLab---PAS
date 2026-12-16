@@ -6,7 +6,7 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js?v=20261216c';
+} from './api.js?v=20261216d';
 
 const inputCari = document.getElementById('input-cari');
 const tabFilterLokasi = document.getElementById('tab-filter-lokasi');
@@ -28,6 +28,8 @@ const railKapasitas = document.getElementById('rail-kapasitas');
 const railBarKapasitas = document.getElementById('rail-bar-kapasitas');
 const railBulan = document.getElementById('rail-bulan');
 const railKalender = document.getElementById('rail-kalender');
+const judulAktivitasRail = document.getElementById('judul-aktivitas-rail');
+const tombolResetJadwal = document.getElementById('tombol-reset-jadwal');
 const railAktivitas = document.getElementById('rail-aktivitas');
 
 const tombolBukaTambah = document.getElementById('tombol-buka-tambah');
@@ -47,6 +49,22 @@ const tombolSimpanStatus = document.getElementById('tombol-simpan-status');
 let penggunaAktif = null;
 let lokasiAktif = '';
 let jedaCari = null;
+let daftarPeminjamanRail = [];
+let tanggalDipilih = '';
+
+function formatIsoLokal(tgl) {
+    const thn = tgl.getFullYear();
+    const bln = String(tgl.getMonth() + 1).padStart(2, '0');
+    const hr = String(tgl.getDate()).padStart(2, '0');
+    return `${thn}-${bln}-${hr}`;
+}
+
+function pinjamanPadaTanggal(isoTanggal) {
+    return daftarPeminjamanRail.filter((item) => {
+        if (item.status === 'ditolak') return false;
+        return item.tanggal_pinjam <= isoTanggal && isoTanggal <= item.tanggal_kembali;
+    });
+}
 
 function buatLencana(status, kondisi) {
     const infoStatus = formatStatus(status);
@@ -62,8 +80,45 @@ function buatLencana(status, kondisi) {
     return span;
 }
 
+function renderAktivitasRail() {
+    railAktivitas.textContent = '';
+
+    let sumber = daftarPeminjamanRail.slice(0, 3);
+    if (tanggalDipilih) {
+        sumber = pinjamanPadaTanggal(tanggalDipilih);
+        judulAktivitasRail.textContent = `Jadwal ${tanggalDipilih}`;
+        tombolResetJadwal.hidden = false;
+    } else {
+        judulAktivitasRail.textContent = 'Aktivitas Peminjaman Terbaru';
+        tombolResetJadwal.hidden = true;
+    }
+
+    if (sumber.length === 0) {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = tanggalDipilih
+            ? 'Tidak ada jadwal peminjaman pada tanggal ini.'
+            : 'Belum ada aktivitas peminjaman tercatat.';
+        li.appendChild(span);
+        railAktivitas.appendChild(li);
+        return;
+    }
+
+    for (const item of sumber) {
+        const li = document.createElement('li');
+        const judul = document.createElement('strong');
+        judul.textContent = `${item.nama_alat} (${item.jumlah} unit)`;
+        const info = document.createElement('span');
+        const label = formatStatus(item.status).teks;
+        info.textContent = `${label} • ${item.nama_peminjam} • ${item.tanggal_pinjam} s/d ${item.tanggal_kembali}`;
+        li.append(judul, info);
+        railAktivitas.appendChild(li);
+    }
+}
+
 function renderKalenderMingguIni() {
     const sekarang = new Date();
+    const hariIniIso = formatIsoLokal(sekarang);
     const namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     railBulan.textContent = `Jadwal Minggu Ini • ${sekarang.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}`;
     railKalender.textContent = '';
@@ -76,50 +131,46 @@ function renderKalenderMingguIni() {
     for (let i = 0; i < 7; i += 1) {
         const tgl = new Date(senin);
         tgl.setDate(senin.getDate() + i);
+        const iso = formatIsoLokal(tgl);
+        const adaJadwal = pinjamanPadaTanggal(iso).length > 0;
+
         const li = document.createElement('li');
-        if (tgl.toDateString() === sekarang.toDateString()) {
-            li.className = 'hari-ini';
-        }
+        const tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.className = 'tombol-hari';
+        if (iso === hariIniIso) tombol.classList.add('hari-ini');
+        if (adaJadwal) tombol.classList.add('ada-jadwal');
+        if (tanggalDipilih === iso) tombol.classList.add('dipilih');
+
         const spanHari = document.createElement('span');
         spanHari.textContent = namaHari[tgl.getDay()];
         const strongTgl = document.createElement('strong');
         strongTgl.textContent = String(tgl.getDate());
-        li.append(spanHari, strongTgl);
+        const titik = document.createElement('span');
+        titik.className = 'titik-jadwal';
+        titik.setAttribute('aria-hidden', 'true');
+
+        tombol.addEventListener('click', () => {
+            tanggalDipilih = tanggalDipilih === iso ? '' : iso;
+            renderKalenderMingguIni();
+            renderAktivitasRail();
+        });
+
+        tombol.append(spanHari, strongTgl, titik);
+        li.appendChild(tombol);
         railKalender.appendChild(li);
     }
 }
 
 async function muatAktivitasRail() {
-    railAktivitas.textContent = '';
     try {
         const hasil = await panggilApi('/api/peminjaman');
-        const daftar = (hasil.data || []).slice(0, 3);
-        if (daftar.length === 0) {
-            const li = document.createElement('li');
-            const span = document.createElement('span');
-            span.textContent = 'Belum ada aktivitas peminjaman tercatat.';
-            li.appendChild(span);
-            railAktivitas.appendChild(li);
-            return;
-        }
-
-        for (const item of daftar) {
-            const li = document.createElement('li');
-            const judul = document.createElement('strong');
-            judul.textContent = `${item.nama_alat} (${item.jumlah} unit)`;
-            const info = document.createElement('span');
-            const label = formatStatus(item.status).teks;
-            info.textContent = `${label} • ${item.nama_peminjam} • ${item.tanggal_pinjam}`;
-            li.append(judul, info);
-            railAktivitas.appendChild(li);
-        }
+        daftarPeminjamanRail = hasil.data || [];
     } catch {
-        const li = document.createElement('li');
-        const span = document.createElement('span');
-        span.textContent = 'Aktivitas terbaru belum dapat dimuat.';
-        li.appendChild(span);
-        railAktivitas.appendChild(li);
+        daftarPeminjamanRail = [];
     }
+    renderKalenderMingguIni();
+    renderAktivitasRail();
 }
 
 function perbaruiTabLokasi(daftar) {
@@ -131,7 +182,7 @@ function perbaruiTabLokasi(daftar) {
             btn.type = 'button';
             btn.className = 'tombol-filter-tab';
             btn.dataset.lokasi = alat.lokasi_lab;
-            btn.setAttribute('aria-pressed', 'false');
+            btn.setAttribute('aria-pressed', String(lokasiAktif === alat.lokasi_lab));
             btn.textContent = alat.lokasi_lab;
             tabFilterLokasi.appendChild(btn);
             ada.add(alat.lokasi_lab);
@@ -144,7 +195,7 @@ function bukaDialogUbahStatus(alat) {
     formStatus.id.value = alat.id;
     formStatus.kondisi.value = alat.kondisi;
     formStatus.status.value = alat.status;
-    labelAlatDipilih.textContent = `${alat.kode} (${alat.nama})`;
+    labelAlatDipilih.textContent = `${alat.nama} (${alat.lokasi_lab})`;
     dialogStatus.showModal();
 }
 
@@ -164,7 +215,7 @@ function bukaDialogEditAlat(alat) {
 }
 
 async function hapusAlat(alat) {
-    if (!confirm(`Hapus alat ${alat.kode} (${alat.nama}) secara permanen?`)) return;
+    if (!confirm(`Hapus alat ${alat.nama} secara permanen?`)) return;
     notifikasiAlat.hidden = true;
     try {
         const hasil = await panggilApi(`/api/alat/${alat.id}`, { method: 'DELETE' });
@@ -183,30 +234,27 @@ function renderRingkasan(ringkasan) {
     const persen = totalStok > 0 ? Math.round((tersedia / totalStok) * 100) : 0;
 
     skorKesiapan.textContent = `${persen}%`;
-    barKesiapan.style.width = `${persen}%`;
+    barKesiapan.value = persen;
     lencanaKesiapan.className = persen >= 70 ? 'pil-status-lime' : 'pil-status-merah';
     lencanaKesiapan.lastElementChild.textContent = persen >= 70 ? 'Optimal' : 'Stok Terbatas';
 
     metrikTersedia.textContent = '';
-    const angkaTersedia = document.createTextNode(`${tersedia} `);
     const kecilTotal = document.createElement('small');
-    kecilTotal.textContent = `/ ${totalStok} unit`;
-    metrikTersedia.append(angkaTersedia, kecilTotal);
+    kecilTotal.textContent = ` / ${totalStok} unit`;
+    metrikTersedia.append(document.createTextNode(String(tersedia)), kecilTotal);
 
     metrikJenis.textContent = '';
-    const angkaJenis = document.createTextNode(`${totalJenis} `);
     const kecilJenis = document.createElement('small');
-    kecilJenis.textContent = 'jenis';
-    metrikJenis.append(angkaJenis, kecilJenis);
+    kecilJenis.textContent = ' jenis';
+    metrikJenis.append(document.createTextNode(String(totalJenis)), kecilJenis);
 
     metrikPerbaikan.textContent = `${perbaikan} dalam perbaikan`;
 
     railKapasitas.textContent = '';
-    const railAngka = document.createTextNode(`${tersedia} `);
     const railKecil = document.createElement('small');
-    railKecil.textContent = `/ ${totalStok} unit`;
-    railKapasitas.append(railAngka, railKecil);
-    railBarKapasitas.style.width = `${persen}%`;
+    railKecil.textContent = ` / ${totalStok} unit`;
+    railKapasitas.append(document.createTextNode(String(tersedia)), railKecil);
+    railBarKapasitas.value = persen;
 }
 
 function renderKartuAlat(daftar, ringkasan) {
@@ -235,15 +283,15 @@ function renderKartuAlat(daftar, ringkasan) {
         const atas = document.createElement('header');
         atas.className = 'atas-kartu-alat';
 
-        const kode = document.createElement('span');
-        kode.className = 'kode-mono tag-kode-alat';
-        kode.textContent = alat.kode;
+        const kategori = document.createElement('span');
+        kategori.className = 'tag-kode-alat';
+        kategori.textContent = alat.kategori;
 
         const lokasi = document.createElement('span');
         lokasi.className = 'tag-lokasi-alat';
-        lokasi.textContent = `${alat.lokasi_lab} • ${alat.kategori}`;
+        lokasi.textContent = alat.lokasi_lab;
 
-        atas.append(kode, lokasi);
+        atas.append(kategori, lokasi);
 
         const judul = document.createElement('h3');
         judul.textContent = alat.nama;
@@ -254,14 +302,12 @@ function renderKartuAlat(daftar, ringkasan) {
         const rasio = Number(alat.stok_total) > 0
             ? Math.round((Number(alat.stok_tersedia) / Number(alat.stok_total)) * 100)
             : 0;
-        const rel = document.createElement('section');
-        rel.className = 'batang-kecil';
-        rel.setAttribute('aria-hidden', 'true');
-        const isi = document.createElement('span');
-        isi.className = alat.status === 'perbaikan' ? 'isi-progres isi-progres-merah' : 'isi-progres isi-progres-lime';
-        isi.style.display = 'block';
-        isi.style.width = `${rasio}%`;
-        rel.appendChild(isi);
+        const progres = document.createElement('progress');
+        progres.max = 100;
+        progres.value = rasio;
+        progres.className = alat.status === 'perbaikan'
+            ? 'progres-bento progres-kecil progres-merah'
+            : 'progres-bento progres-kecil progres-lime';
 
         const bawah = document.createElement('footer');
         bawah.className = 'bawah-kartu-alat';
@@ -315,7 +361,7 @@ function renderKartuAlat(daftar, ringkasan) {
         }
 
         bawah.append(stok, aksi);
-        kartu.append(atas, judul, statusWrap, rel, bawah);
+        kartu.append(atas, judul, statusWrap, progres, bawah);
         wadahKartu.appendChild(kartu);
     }
 
@@ -365,11 +411,18 @@ tabFilterLokasi.addEventListener('click', (peristiwa) => {
 
 filterStatus.addEventListener('change', muatAlat);
 
+tombolResetJadwal.addEventListener('click', () => {
+    tanggalDipilih = '';
+    renderKalenderMingguIni();
+    renderAktivitasRail();
+});
+
 tombolBukaTambah.addEventListener('click', () => {
     formTambah.reset();
     bersihkanError(formTambah, notifTambah);
     judulDialogTambah.textContent = 'Tambah Alat Laboratorium';
     formAlatId.value = '';
+    formTambah.kode.value = '';
     dialogTambah.showModal();
 });
 
@@ -446,7 +499,6 @@ if (!penggunaAktif) {
     location.replace('/login.html');
 } else {
     aturSidebar(penggunaAktif);
-    renderKalenderMingguIni();
 
     if (['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran)) {
         tombolBukaTambah.hidden = false;

@@ -6,7 +6,7 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js?v=20261216c';
+} from './api.js?v=20261216d';
 
 const selectAlat = document.getElementById('select-alat');
 const formPengajuan = document.getElementById('form-pengajuan');
@@ -54,7 +54,7 @@ async function muatOpsiAlat() {
         for (const alat of daftar) {
             const opsi = document.createElement('option');
             opsi.value = String(alat.id);
-            opsi.textContent = `${alat.kode} - ${alat.nama} (Tersedia: ${alat.stok_tersedia})`;
+            opsi.textContent = `${alat.nama} (${alat.lokasi_lab} • Tersedia: ${alat.stok_tersedia})`;
             if (alat.status === 'perbaikan' || Number(alat.stok_tersedia) < 1) {
                 opsi.disabled = true;
                 opsi.textContent += ' [Tidak Tersedia]';
@@ -116,7 +116,7 @@ function renderTabelPeminjaman(daftar) {
 
         const tdAlat = document.createElement('td');
         const infoAlat = document.createElement('strong');
-        infoAlat.textContent = `${item.kode_alat} (${item.jumlah} unit)`;
+        infoAlat.textContent = `${item.nama_alat} (${item.jumlah} unit)`;
         const jadwal = document.createElement('span');
         jadwal.style.display = 'block';
         jadwal.style.fontSize = '0.75rem';
@@ -161,7 +161,7 @@ function renderTabelPeminjaman(daftar) {
                 bersihkanError(formTolak, notifTolak);
                 formTolak.reset();
                 formTolak.id.value = item.id;
-                infoTolak.textContent = `${item.kode_transaksi}: ${item.nama_peminjam} (${item.kode_alat})`;
+                infoTolak.textContent = `${item.kode_transaksi}: ${item.nama_peminjam} (${item.nama_alat})`;
                 dialogTolak.showModal();
             });
 
@@ -194,7 +194,7 @@ function renderTabelPeminjaman(daftar) {
                 bersihkanError(formKembali, notifKembali);
                 formKembali.reset();
                 formKembali.id.value = item.id;
-                infoKembali.textContent = `${item.kode_transaksi}: ${item.nama_peminjam} - ${item.kode_alat} (${item.jumlah} unit)`;
+                infoKembali.textContent = `${item.kode_transaksi}: ${item.nama_peminjam} - ${item.nama_alat} (${item.jumlah} unit)`;
                 dialogKembali.showModal();
             });
 
@@ -228,7 +228,7 @@ function renderTabelPeminjaman(daftar) {
                 bersihkanError(formKembali, notifKembali);
                 formKembali.reset();
                 formKembali.id.value = item.id;
-                infoKembali.textContent = `${item.kode_transaksi}: ${item.kode_alat} (${item.jumlah} unit)`;
+                infoKembali.textContent = `${item.kode_transaksi}: ${item.nama_alat} (${item.jumlah} unit)`;
                 dialogKembali.showModal();
             });
             tdAksi.appendChild(btnKembali);
@@ -238,7 +238,7 @@ function renderTabelPeminjaman(daftar) {
             btnAjukanKembali.className = 'tombol-utama tombol-kecil';
             btnAjukanKembali.textContent = 'Kembalikan Alat';
             btnAjukanKembali.addEventListener('click', async () => {
-                if (!confirm(`Ajukan pengembalian untuk ${item.kode_alat} (${item.jumlah} unit)? Petugas akan mengecek kondisi barang terlebih dahulu.`)) return;
+                if (!confirm(`Ajukan pengembalian untuk ${item.nama_alat} (${item.jumlah} unit)? Petugas akan mengecek kondisi barang terlebih dahulu.`)) return;
                 btnAjukanKembali.disabled = true;
                 try {
                     const res = await panggilApi(`/api/peminjaman/${item.id}/ajukan-kembali`, {

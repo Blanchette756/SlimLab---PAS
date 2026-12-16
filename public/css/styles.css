@@ -519,56 +519,79 @@ a:hover {
     flex-shrink: 0;
 }
 
-.rel-progres {
+.progres-bento {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
     width: 100%;
     height: 10px;
+    border: none;
     border-radius: 999px;
     background-color: var(--subkartu);
     overflow: hidden;
 }
 
-.isi-progres {
-    height: 100%;
+.progres-bento::-webkit-progress-bar {
+    background-color: var(--subkartu);
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--biru-aksen) 0%, #38BDF8 45%, var(--lime) 100%);
-    transition: width 250ms ease;
 }
 
-.isi-progres-lime {
+.progres-bento::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--biru-aksen) 0%, #38BDF8 45%, var(--lime) 100%);
+    border-radius: 999px;
+}
+
+.progres-bento::-moz-progress-bar {
+    background: linear-gradient(90deg, var(--biru-aksen) 0%, #38BDF8 45%, var(--lime) 100%);
+    border-radius: 999px;
+}
+
+.progres-lime::-webkit-progress-value {
     background: var(--lime);
 }
 
-.isi-progres-merah {
+.progres-lime::-moz-progress-bar {
+    background: var(--lime);
+}
+
+.progres-kecil {
+    height: 6px;
+    background-color: var(--kanvas);
+}
+
+.progres-kecil::-webkit-progress-bar {
+    background-color: var(--kanvas);
+}
+
+.progres-merah::-webkit-progress-value {
     background: var(--merah);
 }
 
-.dok-cari {
+.progres-merah::-moz-progress-bar {
+    background: var(--merah);
+}
+
+form.dok-cari {
     display: flex;
+    flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0;
     background-color: var(--kartu);
     border: 1px solid var(--garis);
     border-radius: 999px;
-    padding: 0.35rem 0.5rem 0.35rem 1rem;
+    padding: 0.2rem 1rem;
 }
 
-.dok-cari svg {
-    width: 18px;
-    height: 18px;
-    color: var(--teks-sekunder);
-    flex-shrink: 0;
-}
-
-.dok-cari input[type="search"] {
+form.dok-cari input[type="search"] {
     border: none;
     background: transparent;
-    min-height: 36px;
-    padding: 0.25rem 0.5rem;
+    min-height: 40px;
+    padding: 0.25rem 0;
     font-size: 0.875rem;
     color: var(--teks-utama);
 }
 
-.dok-cari input[type="search"]:focus {
+form.dok-cari input[type="search"]:focus {
     outline: none;
 }
 
@@ -818,36 +841,93 @@ a:hover {
 
 .strip-kalender li {
     display: flex;
+}
+
+.tombol-hari {
+    width: 100%;
+    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem 0.25rem;
+    gap: 0.15rem;
+    padding: 0.5rem 0.2rem;
     border-radius: 12px;
     background-color: var(--subkartu);
     border: 1px solid var(--garis-halus);
-    text-align: center;
+    color: var(--teks-utama);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.strip-kalender li span {
+.tombol-hari:hover {
+    border-color: #4B5563;
+}
+
+.tombol-hari span {
     font-size: 0.6875rem;
     color: var(--teks-sekunder);
 }
 
-.strip-kalender li strong {
+.tombol-hari strong {
     font-size: 0.875rem;
     font-weight: 700;
     color: var(--teks-utama);
-    margin-top: 0.15rem;
 }
 
-.strip-kalender li.hari-ini {
+.titik-jadwal {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: transparent;
+}
+
+.tombol-hari.ada-jadwal .titik-jadwal {
+    background-color: var(--lime);
+}
+
+.tombol-hari.hari-ini {
+    border-color: var(--lime);
+}
+
+.tombol-hari.dipilih {
     background-color: var(--lime);
     border-color: var(--lime);
 }
 
-.strip-kalender li.hari-ini span,
-.strip-kalender li.hari-ini strong {
+.tombol-hari.dipilih span,
+.tombol-hari.dipilih strong {
     color: var(--kanvas);
+}
+
+.tombol-hari.dipilih .titik-jadwal {
+    background-color: var(--kanvas);
+}
+
+.kepala-aktivitas-rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.tombol-reset-jadwal {
+    border: none;
+    background: transparent;
+    color: var(--biru-teks);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+.tombol-reset-jadwal:hover {
+    text-decoration: underline;
+}
+
+.rail-jarak-progres {
+    margin-top: 0.75rem;
 }
 
 .kotak-aktivitas {

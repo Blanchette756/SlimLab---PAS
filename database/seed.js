@@ -38,10 +38,10 @@ async function jalankanSeed() {
 
         const daftarAlat = [
             ['OSC-01', 'Osiloskop Digital Rigol DS1054Z', 'Elektronika', 'Lab Elektronika', 5, 5, 'baik', 'tersedia'],
-            ['MIC-02', 'Mikrokontroler ESP32 DevKit V1', 'Embedded', 'Lab Embedded', 15, 15, 'baik', 'tersedia'],
+            ['MIC-02', 'Mikrokontroler ESP32 DevKit V1', 'Mikrokontroler', 'Lab Teknik Komputer', 15, 15, 'baik', 'tersedia'],
             ['PWR-03', 'Power Supply DC 30V 5A', 'Elektronika', 'Lab Elektronika', 2, 0, 'rusak_ringan', 'perbaikan'],
             ['NET-04', 'MikroTik RouterBoard hEX S', 'Jaringan', 'Lab Jaringan', 6, 6, 'baik', 'tersedia'],
-            ['SLD-05', 'Soldering Station Hakko FX-888D', 'Embedded', 'Lab Embedded', 6, 6, 'baik', 'tersedia']
+            ['SLD-05', 'Soldering Station Hakko FX-888D', 'Perangkat Keras', 'Lab Teknik Komputer', 6, 6, 'baik', 'tersedia']
         ];
 
         for (const alat of daftarAlat) {

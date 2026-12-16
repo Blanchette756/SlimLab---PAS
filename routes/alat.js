@@ -24,8 +24,15 @@ function aktorAudit(pengguna) {
         : { penggunaId: pengguna.id, adminId: null };
 }
 
-function validasiInputAlat(body) {
-    const kode = String(body?.kode || '').trim().toUpperCase();
+function buatKodeAlatOtomatis() {
+    const waktu = Date.now().toString(36).toUpperCase().slice(-5);
+    const acak = Math.floor(100 + Math.random() * 900);
+    return `INV-${waktu}${acak}`;
+}
+
+function validasiInputAlat(body, kodeLama = '') {
+    const kodeInput = String(body?.kode || '').trim().toUpperCase();
+    const kode = kodeInput || kodeLama || buatKodeAlatOtomatis();
     const nama = String(body?.nama || '').trim();
     const kategori = String(body?.kategori || '').trim();
     const lokasiLab = String(body?.lokasi_lab || '').trim();
@@ -34,7 +41,7 @@ function validasiInputAlat(body) {
     const status = String(body?.status || 'tersedia').trim();
 
     const aturan = {};
-    if (!/^[A-Z0-9-]{3,30}$/.test(kode)) {
+    if (kodeInput && !/^[A-Z0-9-]{3,30}$/.test(kodeInput)) {
         aturan.kode = 'Kode alat wajib 3 sampai 30 karakter huruf kapital, angka, atau tanda hubung';
     }
     if (nama.length < 3 || nama.length > 150) {
@@ -132,15 +139,15 @@ router.put('/:id', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), asy
         return kirimError(res, 400, 'ID alat tidak valid');
     }
 
-    const { kode, nama, kategori, lokasiLab, stokTotal, kondisi, status, aturan } = validasiInputAlat(req.body);
-    if (Object.keys(aturan).length > 0) {
-        return kirimError(res, 422, 'Data alat tidak valid', aturan);
-    }
-
     try {
         const lama = await cariAlatDariId(id);
         if (!lama) {
             return kirimError(res, 404, 'Alat tidak ditemukan');
+        }
+
+        const { kode, nama, kategori, lokasiLab, stokTotal, kondisi, status, aturan } = validasiInputAlat(req.body, lama.kode);
+        if (Object.keys(aturan).length > 0) {
+            return kirimError(res, 422, 'Data alat tidak valid', aturan);
         }
 
         const duplikat = await cariAlatDariKode(kode);
