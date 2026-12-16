@@ -1,0 +1,111 @@
+import { Router } from 'express';
+import { kirimJson, kirimError, catatError } from '../config/respon.js';
+import { wajibLogin, wajibPeran } from '../middleware/autentikasi.js';
+import { validasiPengajuan, KONDISI_KEMBALI_VALID } from '../services/aturanPeminjaman.js';
+import {
+    daftarPeminjaman,
+    buatPengajuan,
+    ubahStatusPeminjaman
+} from '../repositories/peminjamanRepo.js';
+
+const router = Router();
+const STATUS_AKSI_VALID = ['disetujui', 'ditolak', 'dipinjam', 'dikembalikan'];
+
+router.get('/', wajibLogin, async (req, res) => {
+    try {
+        const pengguna = req.session.pengguna;
+        const semua = pengguna.peran === 'petugas' || pengguna.peran === 'kepala_lab';
+        const status = String(req.query.status || '').trim();
+        const dari = String(req.query.dari || '').trim();
+        const sampai = String(req.query.sampai || '').trim();
+
+        const daftar = await daftarPeminjaman({
+            penggunaId: pengguna.id,
+            semua,
+            status,
+            dari,
+            sampai
+        });
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: 'Daftar peminjaman berhasil diambil',
+            data: daftar
+        });
+    } catch (error) {
+        catatError(error, 'ambil peminjaman');
+        return kirimError(res, 500, 'Gagal mengambil data peminjaman');
+    }
+});
+
+router.post('/', wajibLogin, async (req, res) => {
+    const { data, aturan } = validasiPengajuan(req.body);
+    if (Object.keys(aturan).length > 0) {
+        return kirimError(res, 422, 'Data pengajuan peminjaman tidak valid', aturan);
+    }
+
+    try {
+        const hasil = await buatPengajuan({
+            penggunaId: req.session.pengguna.id,
+            ...data
+        });
+
+        return kirimJson(res, 201, {
+            status: 'success',
+            pesan: 'Pengajuan peminjaman berhasil dikirim',
+            data: hasil
+        });
+    } catch (error) {
+        if (error.kodeHttp === 404 || error.kodeHttp === 409) {
+            return kirimError(res, error.kodeHttp, error.message);
+        }
+        catatError(error, 'buat pengajuan');
+        return kirimError(res, 500, 'Gagal mengajukan peminjaman');
+    }
+});
+
+router.patch('/:id/status', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res) => {
+    const peminjamanId = Number(req.params.id);
+    if (!Number.isInteger(peminjamanId) || peminjamanId < 1) {
+        return kirimError(res, 400, 'ID peminjaman tidak valid');
+    }
+
+    const statusBaru = String(req.body?.status_baru || '').trim();
+    const catatanPetugas = req.body?.catatan_petugas ? String(req.body.catatan_petugas).trim().slice(0, 255) : null;
+    const kondisiKembali = req.body?.kondisi_kembali ? String(req.body.kondisi_kembali).trim() : null;
+
+    const aturan = {};
+    if (!STATUS_AKSI_VALID.includes(statusBaru)) {
+        aturan.status_baru = 'Status aksi tidak valid';
+    }
+    if (statusBaru === 'dikembalikan' && !KONDISI_KEMBALI_VALID.includes(kondisiKembali)) {
+        aturan.kondisi_kembali = 'Kondisi pengembalian wajib diisi (baik, rusak_ringan, atau rusak_berat)';
+    }
+    if (Object.keys(aturan).length > 0) {
+        return kirimError(res, 422, 'Data perubahan status tidak valid', aturan);
+    }
+
+    try {
+        const hasil = await ubahStatusPeminjaman({
+            peminjamanId,
+            penggunaId: req.session.pengguna.id,
+            statusBaru,
+            catatanPetugas,
+            kondisiKembali
+        });
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: `Status peminjaman diubah menjadi ${statusBaru}`,
+            data: hasil
+        });
+    } catch (error) {
+        if (error.kodeHttp === 404 || error.kodeHttp === 409) {
+            return kirimError(res, error.kodeHttp, error.message);
+        }
+        catatError(error, 'ubah status peminjaman');
+        return kirimError(res, 500, 'Gagal memperbarui status peminjaman');
+    }
+});
+
+export default router;
