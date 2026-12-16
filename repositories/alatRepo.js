@@ -5,8 +5,9 @@ export async function daftarAlat({ cari = '', lokasi = '', status = '' } = {}) {
     const params = [];
 
     if (cari) {
-        syarat.push('(kode LIKE ? OR nama LIKE ?)');
-        params.push(`%${cari}%`, `%${cari}%`);
+        const cariAman = cari.replace(/[\\%_]/g, '\\$&');
+        syarat.push("(kode LIKE ? ESCAPE '\\\\' OR nama LIKE ? ESCAPE '\\\\')");
+        params.push(`%${cariAman}%`, `%${cariAman}%`);
     }
     if (lokasi) {
         syarat.push('lokasi_lab = ?');

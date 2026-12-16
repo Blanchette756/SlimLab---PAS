@@ -7,6 +7,10 @@ import { daftarAudit } from '../repositories/auditRepo.js';
 
 const router = Router();
 
+function tanggalValid(nilai) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(nilai);
+}
+
 function amankanSelCsv(nilai) {
     let teks = String(nilai ?? '');
     if (/^[=+\-@]/.test(teks)) {
@@ -19,6 +23,9 @@ router.get('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res
     try {
         const dari = String(req.query.dari || '').trim();
         const sampai = String(req.query.sampai || '').trim();
+        if ((dari && !tanggalValid(dari)) || (sampai && !tanggalValid(sampai))) {
+            return kirimError(res, 422, 'Format tanggal filter harus YYYY-MM-DD');
+        }
 
         const [ringkasanAlatData, ringkasanPeminjamanData, auditLog, rekapPeminjaman] = await Promise.all([
             ringkasanAlat(),
@@ -47,6 +54,9 @@ router.get('/csv', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, 
     try {
         const dari = String(req.query.dari || '').trim();
         const sampai = String(req.query.sampai || '').trim();
+        if ((dari && !tanggalValid(dari)) || (sampai && !tanggalValid(sampai))) {
+            return kirimError(res, 422, 'Format tanggal filter harus YYYY-MM-DD');
+        }
         const daftar = await daftarPeminjaman({ semua: true, dari, sampai });
 
         const header = [

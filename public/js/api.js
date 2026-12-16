@@ -66,16 +66,7 @@ export function aturSidebar(pengguna) {
     const tombolKeluar = document.getElementById('tombol-keluar');
 
     if (!pengguna) {
-        if (avatar) avatar.textContent = 'TB';
-        if (nama) nama.textContent = 'Tamu Katalog';
-        if (peran) peran.textContent = 'Akses Publik';
-        if (menuLaporan) menuLaporan.hidden = true;
-        if (tombolKeluar) {
-            tombolKeluar.textContent = 'Masuk ke Sistem';
-            tombolKeluar.addEventListener('click', () => {
-                location.href = '/login.html';
-            });
-        }
+        location.replace('/login.html');
         return;
     }
 
@@ -102,7 +93,8 @@ export function tampilkanNotifikasi(elemen, pesan, jenis = 'error') {
 }
 
 export function tandaiError(form, namaField, pesan) {
-    const input = form.querySelector(`[name="${namaField}"]`);
+    const kunciAman = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(namaField) : namaField;
+    const input = form.querySelector(`[name="${kunciAman}"]`);
     const wadah = document.getElementById(`error-${namaField}`);
     if (!input || !wadah) return false;
 

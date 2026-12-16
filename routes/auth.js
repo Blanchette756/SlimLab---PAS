@@ -15,7 +15,22 @@ import { catatAudit } from '../repositories/auditRepo.js';
 const router = Router();
 const HASH_PALSU = '$2a$12$LgszvZTpbzWap7xwe5040OmYZp5R/ESKSiJf4qfL02aeT2hRM/FFO';
 const BATAS_LOGIN_GAGAL = 5;
+const BATAS_DAFTAR_IP = 10;
 const JENDELA_BLOKIR_DETIK = 900;
+
+function simpanSesiBaru(req, profil) {
+    return new Promise((resolve, reject) => {
+        req.session.regenerate((error) => {
+            if (error) return reject(error);
+            req.session.pengguna = profil;
+            req.session.terakhirAktif = Date.now();
+            return req.session.save((errSimpan) => {
+                if (errSimpan) return reject(errSimpan);
+                return resolve();
+            });
+        });
+    });
+}
 
 function validasiDaftar(body) {
     const aturan = {};
@@ -46,7 +61,15 @@ router.post('/daftar', async (req, res) => {
         return kirimError(res, 422, 'Data pendaftaran tidak valid', aturan);
     }
 
+    const alamatIp = req.ip || 'tidak-diketahui';
+
     try {
+        const sisaBlokirDaftar = await sisaBlokirLogin(alamatIp, '__daftar__', BATAS_DAFTAR_IP, JENDELA_BLOKIR_DETIK);
+        if (sisaBlokirDaftar > 0) {
+            res.set('Retry-After', String(sisaBlokirDaftar));
+            return kirimError(res, 429, 'Terlalu banyak pendaftaran dari jaringan ini. Coba lagi nanti');
+        }
+
         const sudahAda = await cekDuplikat(email, npm);
         if (sudahAda) {
             return kirimError(res, 409, 'Email atau NPM sudah terdaftar');
@@ -61,6 +84,7 @@ router.post('/daftar', async (req, res) => {
             peran: 'mahasiswa'
         });
 
+        await catatLoginGagal(alamatIp, '__daftar__');
         await catatAudit(null, {
             penggunaId,
             aksi: 'DAFTAR_AKUN',
@@ -79,8 +103,7 @@ router.post('/daftar', async (req, res) => {
             peran: 'mahasiswa'
         };
 
-        req.session.pengguna = profil;
-        req.session.terakhirAktif = Date.now();
+        await simpanSesiBaru(req, profil);
 
         return kirimJson(res, 201, {
             status: 'success',
@@ -140,8 +163,7 @@ router.post('/login', async (req, res) => {
             peran: pengguna.peran
         };
 
-        req.session.pengguna = profil;
-        req.session.terakhirAktif = Date.now();
+        await simpanSesiBaru(req, profil);
 
         return kirimJson(res, 200, {
             status: 'success',

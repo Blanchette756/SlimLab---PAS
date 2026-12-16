@@ -14,7 +14,7 @@ const pool = mysql.createPool({
     port: Number(process.env.DB_PORT || 3306),
     database: process.env.DB_NAME || 'slimlab',
     user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASS || ''
+    password: process.env.DB_PASSWORD || process.env.DB_PASS || ''
 });
 
 async function jalankanSeed() {

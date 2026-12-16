@@ -228,10 +228,14 @@ formStatus.addEventListener('submit', async (peristiwa) => {
 });
 
 penggunaAktif = await ambilSesi();
-aturSidebar(penggunaAktif);
+if (!penggunaAktif) {
+    location.replace('/login.html');
+} else {
+    aturSidebar(penggunaAktif);
 
-if (penggunaAktif && (penggunaAktif.peran === 'petugas' || penggunaAktif.peran === 'kepala_lab')) {
-    tombolBukaTambah.hidden = false;
+    if (penggunaAktif.peran === 'petugas' || penggunaAktif.peran === 'kepala_lab') {
+        tombolBukaTambah.hidden = false;
+    }
+
+    await muatAlat();
 }
-
-await muatAlat();

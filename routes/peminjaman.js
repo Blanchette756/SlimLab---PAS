@@ -10,14 +10,24 @@ import {
 
 const router = Router();
 const STATUS_AKSI_VALID = ['disetujui', 'ditolak', 'dipinjam', 'dikembalikan'];
+const STATUS_FILTER_VALID = ['menunggu', 'disetujui', 'ditolak', 'dipinjam', 'dikembalikan'];
+
+function tanggalValid(nilai) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(nilai);
+}
 
 router.get('/', wajibLogin, async (req, res) => {
     try {
         const pengguna = req.session.pengguna;
         const semua = pengguna.peran === 'petugas' || pengguna.peran === 'kepala_lab';
-        const status = String(req.query.status || '').trim();
+        const statusInput = String(req.query.status || '').trim();
         const dari = String(req.query.dari || '').trim();
         const sampai = String(req.query.sampai || '').trim();
+
+        const status = STATUS_FILTER_VALID.includes(statusInput) ? statusInput : '';
+        if ((dari && !tanggalValid(dari)) || (sampai && !tanggalValid(sampai))) {
+            return kirimError(res, 422, 'Format tanggal filter harus YYYY-MM-DD');
+        }
 
         const daftar = await daftarPeminjaman({
             penggunaId: pengguna.id,

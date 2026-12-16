@@ -15,11 +15,12 @@ const router = Router();
 const KONDISI_VALID = ['baik', 'rusak_ringan', 'rusak_berat'];
 const STATUS_VALID = ['tersedia', 'dipinjam', 'perbaikan'];
 
-router.get('/', async (req, res) => {
+router.get('/', wajibLogin, async (req, res) => {
     try {
-        const cari = String(req.query.cari || '').trim();
-        const lokasi = String(req.query.lokasi || '').trim();
-        const status = String(req.query.status || '').trim();
+        const cari = String(req.query.cari || '').trim().slice(0, 100);
+        const lokasi = String(req.query.lokasi || '').trim().slice(0, 100);
+        const statusInput = String(req.query.status || '').trim();
+        const status = STATUS_VALID.includes(statusInput) ? statusInput : '';
 
         const [daftar, ringkasan] = await Promise.all([
             daftarAlat({ cari, lokasi, status }),
