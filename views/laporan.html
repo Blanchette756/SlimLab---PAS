@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261216d">
+    <link rel="stylesheet" href="/css/styles.css?v=20261216e">
 </head>
 <body>
     <main class="wadah-bento">
@@ -48,7 +48,7 @@
 
         <p id="notifikasi-laporan" class="notifikasi" role="alert" hidden></p>
 
-        <section id="konten-laporan" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <section id="konten-laporan" class="tumpuk-laporan">
             <section class="baris-metrik" aria-label="Ringkasan Operasional">
                 <article class="kartu-metrik">
                     <section>
@@ -117,35 +117,12 @@
             </section>
 
             <section class="grid-laporan-bawah">
-                <section class="kartu-permukaan" aria-label="Audit Log Perubahan Status">
-                    <header class="kepala-kartu">
-                        <h2>Riwayat Audit Log Perubahan Status</h2>
-                    </header>
-
-                    <p id="status-muat-audit" class="keadaan-muat">Memuat catatan audit log...</p>
-                    <p id="status-kosong-audit" class="keadaan-kosong" hidden>Belum ada aktivitas tercatat di audit log.</p>
-
-                    <section id="wadah-tabel-audit" class="wadah-tabel" hidden>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Waktu</th>
-                                    <th>Pengguna &amp; Peran</th>
-                                    <th>Aktivitas</th>
-                                    <th>Perubahan Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="isi-tabel-audit"></tbody>
-                        </table>
-                    </section>
-                </section>
-
                 <section id="seksi-kelola-pengguna" class="kartu-permukaan" aria-label="Kelola Akun Pengguna" hidden>
                     <header class="kepala-kartu">
                         <h2>Kelola Akun Pengguna</h2>
                     </header>
                     <section class="wadah-tabel">
-                        <table>
+                        <table class="tabel-pengguna">
                             <thead>
                                 <tr>
                                     <th>NPM / NIP</th>
@@ -156,6 +133,29 @@
                                 </tr>
                             </thead>
                             <tbody id="isi-tabel-pengguna"></tbody>
+                        </table>
+                    </section>
+                </section>
+
+                <section class="kartu-permukaan" aria-label="Audit Log Perubahan Status">
+                    <header class="kepala-kartu">
+                        <h2>Riwayat Audit Log Perubahan Status</h2>
+                    </header>
+
+                    <p id="status-muat-audit" class="keadaan-muat">Memuat catatan audit log...</p>
+                    <p id="status-kosong-audit" class="keadaan-kosong" hidden>Belum ada aktivitas tercatat di audit log.</p>
+
+                    <section id="wadah-tabel-audit" class="wadah-tabel" hidden>
+                        <table class="tabel-audit">
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Pengguna &amp; Peran</th>
+                                    <th>Aktivitas</th>
+                                    <th>Perubahan Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="isi-tabel-audit"></tbody>
                         </table>
                     </section>
                 </section>

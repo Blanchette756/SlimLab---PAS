@@ -1448,11 +1448,27 @@ dialog::backdrop {
     gap: 0.75rem;
 }
 
+.tumpuk-laporan {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
 .grid-laporan-bawah {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.tabel-pengguna select {
+    min-width: 138px;
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.tabel-audit td:first-child {
+    white-space: nowrap;
 }
 
 @media (max-width: 1180px) {
