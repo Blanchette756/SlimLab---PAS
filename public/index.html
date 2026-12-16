@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Alat | SlimLab Sistem Peminjaman Alat Laboratorium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="tata-aplikasi">
+        <aside class="bilah-samping" aria-label="Navigasi Utama">
+            <section>
+                <header class="merek-aplikasi">
+                    <span class="ikon-merek" aria-hidden="true">SL</span>
+                    <header>
+                        <strong>SlimLab</strong>
+                        <span>Lab Teknik Komputer UBT</span>
+                    </header>
+                </header>
+                <p class="label-menu-samping">Menu Utama</p>
+                <nav>
+                    <ul class="navigasi-utama">
+                        <li><a href="/index.html" aria-current="page">Daftar &amp; Stok Alat</a></li>
+                        <li><a href="/peminjaman.html">Peminjaman &amp; Kembali</a></li>
+                        <li id="menu-laporan" hidden><a href="/laporan.html">Laporan &amp; Audit Log</a></li>
+                    </ul>
+                </nav>
+            </section>
+
+            <section class="kartu-profil-samping" aria-label="Profil Pengguna">
+                <header class="info-profil-samping">
+                    <span id="sidebar-avatar" class="avatar-inisial" aria-hidden="true">SL</span>
+                    <section class="detail-profil-samping">
+                        <strong id="sidebar-nama">Memuat...</strong>
+                        <span id="sidebar-peran">Memeriksa sesi</span>
+                    </section>
+                </header>
+                <button type="button" id="tombol-keluar" class="tombol-sekunder tombol-kecil">Keluar dari Sistem</button>
+            </section>
+        </aside>
+
+        <section class="ruang-kerja">
+            <header class="kepala-halaman">
+                <section>
+                    <h1>Daftar Alat Laboratorium</h1>
+                    <p>Periksa stok unit tersedia, lokasi lab, dan kondisi sebelum mengajukan peminjaman.</p>
+                </section>
+                <button type="button" id="tombol-buka-tambah" class="tombol-utama" hidden>+ Tambah Alat</button>
+            </header>
+
+            <p id="notifikasi-alat" class="notifikasi" role="alert" hidden></p>
+
+            <section class="baris-metrik" aria-label="Ringkasan Inventaris Alat">
+                <article class="kartu-metrik">
+                    <section>
+                        <span>Jenis Alat Terdaftar</span>
+                        <strong id="metrik-jenis">-</strong>
+                    </section>
+                    <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">#</span>
+                </article>
+                <article class="kartu-metrik">
+                    <section>
+                        <span>Unit Siap Dipinjam</span>
+                        <strong id="metrik-tersedia">-</strong>
+                    </section>
+                    <span class="ikon-metrik ikon-metrik-hijau" aria-hidden="true">OK</span>
+                </article>
+                <article class="kartu-metrik">
+                    <section>
+                        <span>Dalam Perbaikan</span>
+                        <strong id="metrik-perbaikan">-</strong>
+                    </section>
+                    <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">!</span>
+                </article>
+            </section>
+
+            <section class="kartu-permukaan" aria-label="Tabel Inventaris Alat">
+                <form id="form-filter-alat" class="bilah-alat-filter">
+                    <fieldset class="kolom-cari">
+                        <label for="input-cari" hidden>Cari kode atau nama alat</label>
+                        <input id="input-cari" type="search" placeholder="Cari kode atau nama alat...">
+                    </fieldset>
+                    <fieldset>
+                        <label for="filter-lokasi" hidden>Lokasi Lab</label>
+                        <select id="filter-lokasi">
+                            <option value="">Lokasi: Semua Lab</option>
+                            <option value="Lab Elektronika">Lab Elektronika</option>
+                            <option value="Lab Embedded">Lab Embedded</option>
+                            <option value="Lab Jaringan">Lab Jaringan</option>
+                        </select>
+                    </fieldset>
+                    <fieldset>
+                        <label for="filter-status" hidden>Status Alat</label>
+                        <select id="filter-status">
+                            <option value="">Status: Semua</option>
+                            <option value="tersedia">Tersedia</option>
+                            <option value="dipinjam">Dipinjam</option>
+                            <option value="perbaikan">Perbaikan</option>
+                        </select>
+                    </fieldset>
+                </form>
+
+                <p id="status-muat-alat" class="keadaan-muat">Memuat daftar alat laboratorium...</p>
+                <p id="status-kosong-alat" class="keadaan-kosong" hidden>Tidak ada alat yang cocok dengan filter pencarian.</p>
+
+                <section id="wadah-tabel-alat" class="wadah-tabel" hidden>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Nama Alat Laboratorium</th>
+                                <th>Lokasi Lab</th>
+                                <th>Tersedia</th>
+                                <th>Status &amp; Kondisi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="isi-tabel-alat"></tbody>
+                    </table>
+                </section>
+
+                <footer id="footer-tabel-alat" class="footer-tabel">
+                    Memuat ringkasan inventaris...
+                </footer>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="dialog-tambah-alat" aria-labelledby="judul-dialog-tambah">
+        <header class="kepala-dialog">
+            <h2 id="judul-dialog-tambah">Tambah Alat Laboratorium</h2>
+            <button type="button" id="tutup-dialog-tambah" class="tombol-sekunder tombol-kecil">Tutup</button>
+        </header>
+        <p id="notif-dialog-tambah" class="notifikasi" role="alert" hidden></p>
+        <form id="form-tambah-alat" novalidate>
+            <section class="baris-dua-kolom">
+                <fieldset>
+                    <label for="tambah-kode">Kode Alat</label>
+                    <input id="tambah-kode" name="kode" type="text" placeholder="Contoh: LOG-06" required>
+                    <p id="error-kode" class="pesan-error-field"></p>
+                </fieldset>
+                <fieldset>
+                    <label for="tambah-stok">Stok Total</label>
+                    <input id="tambah-stok" name="stok_total" type="number" min="1" max="500" value="1" required>
+                    <p id="error-stok_total" class="pesan-error-field"></p>
+                </fieldset>
+            </section>
+            <fieldset>
+                <label for="tambah-nama">Nama Alat</label>
+                <input id="tambah-nama" name="nama" type="text" placeholder="Nama lengkap alat laboratorium" required>
+                <p id="error-nama" class="pesan-error-field"></p>
+            </fieldset>
+            <section class="baris-dua-kolom">
+                <fieldset>
+                    <label for="tambah-kategori">Kategori</label>
+                    <input id="tambah-kategori" name="kategori" type="text" placeholder="Elektronika / Jaringan" required>
+                    <p id="error-kategori" class="pesan-error-field"></p>
+                </fieldset>
+                <fieldset>
+                    <label for="tambah-lokasi">Lokasi Lab</label>
+                    <input id="tambah-lokasi" name="lokasi_lab" type="text" placeholder="Lab Elektronika" required>
+                    <p id="error-lokasi_lab" class="pesan-error-field"></p>
+                </fieldset>
+            </section>
+            <section class="baris-dua-kolom">
+                <fieldset>
+                    <label for="tambah-kondisi">Kondisi</label>
+                    <select id="tambah-kondisi" name="kondisi">
+                        <option value="baik">Baik</option>
+                        <option value="rusak_ringan">Rusak Ringan</option>
+                        <option value="rusak_berat">Rusak Berat</option>
+                    </select>
+                </fieldset>
+                <fieldset>
+                    <label for="tambah-status">Status Awal</label>
+                    <select id="tambah-status" name="status">
+                        <option value="tersedia">Tersedia</option>
+                        <option value="perbaikan">Perbaikan</option>
+                    </select>
+                </fieldset>
+            </section>
+            <button type="submit" id="tombol-simpan-alat" class="tombol-utama">Simpan Alat</button>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-ubah-status" aria-labelledby="judul-dialog-status">
+        <header class="kepala-dialog">
+            <h2 id="judul-dialog-status">Perbarui Status &amp; Kondisi Alat</h2>
+            <button type="button" id="tutup-dialog-status" class="tombol-sekunder tombol-kecil">Tutup</button>
+        </header>
+        <p id="notif-dialog-status" class="notifikasi" role="alert" hidden></p>
+        <form id="form-ubah-status" novalidate>
+            <input type="hidden" name="id" id="ubah-alat-id">
+            <p id="label-alat-dipilih" class="catatan-aturan"></p>
+            <fieldset>
+                <label for="ubah-kondisi">Kondisi Alat</label>
+                <select id="ubah-kondisi" name="kondisi">
+                    <option value="baik">Baik</option>
+                    <option value="rusak_ringan">Rusak Ringan</option>
+                    <option value="rusak_berat">Rusak Berat</option>
+                </select>
+            </fieldset>
+            <fieldset>
+                <label for="ubah-status">Status Operasional</label>
+                <select id="ubah-status" name="status">
+                    <option value="tersedia">Tersedia</option>
+                    <option value="dipinjam">Dipinjam</option>
+                    <option value="perbaikan">Perbaikan</option>
+                </select>
+            </fieldset>
+            <button type="submit" id="tombol-simpan-status" class="tombol-utama">Simpan Perubahan</button>
+        </form>
+    </dialog>
+
+    <script type="module" src="/js/alat.js"></script>
+</body>
+</html>
