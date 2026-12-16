@@ -6,7 +6,7 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js';
+} from './api.js?v=20261216a';
 
 const selectAlat = document.getElementById('select-alat');
 const formPengajuan = document.getElementById('form-pengajuan');

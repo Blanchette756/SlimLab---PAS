@@ -5,7 +5,7 @@ import {
     tampilkanNotifikasi,
     labelPeran,
     formatStatus
-} from './api.js';
+} from './api.js?v=20261216a';
 
 const kontenLaporan = document.getElementById('konten-laporan');
 const notifLaporan = document.getElementById('notifikasi-laporan');

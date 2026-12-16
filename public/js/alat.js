@@ -6,7 +6,7 @@ import {
     tandaiError,
     bersihkanError,
     formatStatus
-} from './api.js';
+} from './api.js?v=20261216a';
 
 const inputCari = document.getElementById('input-cari');
 const filterLokasi = document.getElementById('filter-lokasi');
@@ -84,7 +84,22 @@ async function hapusAlat(alat) {
     }
 }
 
+function perbaruiOpsiLokasi(daftar) {
+    if (!daftar) return;
+    const ada = new Set(Array.from(filterLokasi.options).map((o) => o.value));
+    for (const alat of daftar) {
+        if (alat.lokasi_lab && !ada.has(alat.lokasi_lab)) {
+            const opt = document.createElement('option');
+            opt.value = alat.lokasi_lab;
+            opt.textContent = alat.lokasi_lab;
+            filterLokasi.appendChild(opt);
+            ada.add(alat.lokasi_lab);
+        }
+    }
+}
+
 function renderTabelAlat(daftar, ringkasan) {
+    perbaruiOpsiLokasi(daftar);
     metrikJenis.textContent = String(ringkasan.total_jenis ?? 0);
     metrikTersedia.textContent = `${ringkasan.unit_tersedia ?? 0} unit`;
     metrikPerbaikan.textContent = String(ringkasan.dalam_perbaikan ?? 0);
