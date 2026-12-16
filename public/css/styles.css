@@ -245,6 +245,7 @@ a:hover {
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
 .tombol-tab-auth[aria-selected="true"] {
@@ -347,6 +348,7 @@ a:hover {
     font-weight: 500;
     color: var(--teks-sekunder);
     text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
 }
 
 .navigasi-utama a:hover {
@@ -548,6 +550,7 @@ a:hover {
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
 }
 
 .tombol-filter-tab:hover {
@@ -618,6 +621,7 @@ textarea {
     background-color: var(--permukaan-halus);
     border: 1px solid var(--garis-input);
     border-radius: 8px;
+    transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 textarea {
@@ -709,6 +713,13 @@ textarea[aria-invalid="true"] {
     cursor: pointer;
     text-decoration: none;
     border: 1px solid transparent;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.tombol-utama:active:not(:disabled),
+.tombol-sekunder:active:not(:disabled),
+.tombol-bahaya:active:not(:disabled) {
+    transform: translateY(1px);
 }
 
 .tombol-utama {
@@ -858,6 +869,30 @@ dialog {
     padding: 1.5rem;
     width: min(480px, calc(100vw - 2rem));
     box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+}
+
+dialog[open] {
+    animation: muncul-dialog 160ms ease-out;
+}
+
+@keyframes muncul-dialog {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
 }
 
 dialog::backdrop {
