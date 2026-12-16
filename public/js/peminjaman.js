@@ -95,7 +95,7 @@ function renderTabelPeminjaman(daftar) {
     statusKosong.hidden = true;
     wadahTabel.hidden = false;
 
-    const adalahPetugas = penggunaAktif.peran === 'petugas' || penggunaAktif.peran === 'kepala_lab';
+    const adalahPetugas = ['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran);
 
     for (const item of daftar) {
         const tr = document.createElement('tr');

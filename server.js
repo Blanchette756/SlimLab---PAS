@@ -97,7 +97,7 @@ app.get('/peminjaman.html', wajibHalamanLogin(), (req, res) => {
     return res.sendFile(path.join(__dirname, 'views', 'peminjaman.html'));
 });
 
-app.get('/laporan.html', wajibHalamanLogin(['petugas', 'kepala_lab']), (req, res) => {
+app.get('/laporan.html', wajibHalamanLogin(['admin', 'petugas', 'kepala_lab']), (req, res) => {
     return res.sendFile(path.join(__dirname, 'views', 'laporan.html'));
 });
 

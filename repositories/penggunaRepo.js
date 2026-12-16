@@ -55,6 +55,39 @@ export async function catatLoginGagal(ip, identitas) {
     );
 }
 
+export async function cariAdminDariEmail(email) {
+    const [rows] = await db().execute(
+        `SELECT id, nama, email, password_hash, aktif
+         FROM admin
+         WHERE LOWER(email) = LOWER(?)
+         LIMIT 1`,
+        [email]
+    );
+    return rows[0] || null;
+}
+
+export async function daftarPengguna() {
+    const [rows] = await db().execute(
+        `SELECT id, npm_atau_nip, nama, email, peran, aktif, dibuat_pada
+         FROM pengguna
+         ORDER BY id DESC`
+    );
+    return rows;
+}
+
+export async function ubahPengguna(id, { peran, aktif }) {
+    await db().execute(
+        `UPDATE pengguna SET peran = ?, aktif = ? WHERE id = ?`,
+        [peran, aktif, id]
+    );
+    const [rows] = await db().execute(
+        `SELECT id, npm_atau_nip, nama, email, peran, aktif, dibuat_pada
+         FROM pengguna WHERE id = ? LIMIT 1`,
+        [id]
+    );
+    return rows[0] || null;
+}
+
 export async function hapusLoginGagal(ip, identitas) {
     await db().execute(
         `DELETE FROM percobaan_login WHERE ip_address = ? AND LOWER(identitas) = LOWER(?)`,

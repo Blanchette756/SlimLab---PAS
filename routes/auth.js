@@ -4,6 +4,7 @@ import { kirimJson, kirimError, catatError } from '../config/respon.js';
 import { wajibLogin } from '../middleware/autentikasi.js';
 import {
     cariDariIdentitas,
+    cariAdminDariEmail,
     cekDuplikat,
     buatPengguna,
     sisaBlokirLogin,
@@ -95,20 +96,14 @@ router.post('/daftar', async (req, res) => {
             keterangan: `Pendaftaran akun mahasiswa ${npm}`
         });
 
-        const profil = {
-            id: penggunaId,
-            npm_atau_nip: npm,
-            nama,
-            email,
-            peran: 'mahasiswa'
-        };
-
-        await simpanSesiBaru(req, profil);
-
         return kirimJson(res, 201, {
             status: 'success',
-            pesan: 'Pendaftaran akun berhasil',
-            data: profil
+            pesan: 'Pendaftaran berhasil. Silakan masuk dengan akun Anda.',
+            data: {
+                npm_atau_nip: npm,
+                nama,
+                email
+            }
         });
     } catch (error) {
         catatError(error, 'daftar akun');
@@ -144,24 +139,34 @@ router.post('/login', async (req, res) => {
             );
         }
 
-        const pengguna = await cariDariIdentitas(identitas);
-        const hashTarget = pengguna?.password_hash || HASH_PALSU;
+        const admin = await cariAdminDariEmail(identitas);
+        const pengguna = admin ? null : await cariDariIdentitas(identitas);
+        const target = admin || pengguna;
+        const hashTarget = target?.password_hash || HASH_PALSU;
         const cocok = await bcrypt.compare(password, hashTarget);
 
-        if (!pengguna || !cocok || Number(pengguna.aktif) !== 1) {
+        if (!target || !cocok || Number(target.aktif) !== 1) {
             await catatLoginGagal(alamatIp, identitas);
             return kirimError(res, 401, 'Email/NPM atau kata sandi salah');
         }
 
         await hapusLoginGagal(alamatIp, identitas);
 
-        const profil = {
-            id: Number(pengguna.id),
-            npm_atau_nip: pengguna.npm_atau_nip,
-            nama: pengguna.nama,
-            email: pengguna.email,
-            peran: pengguna.peran
-        };
+        const profil = admin
+            ? {
+                id: Number(admin.id),
+                npm_atau_nip: 'ADMIN',
+                nama: admin.nama,
+                email: admin.email,
+                peran: 'admin'
+            }
+            : {
+                id: Number(pengguna.id),
+                npm_atau_nip: pengguna.npm_atau_nip,
+                nama: pengguna.nama,
+                email: pengguna.email,
+                peran: pengguna.peran
+            };
 
         await simpanSesiBaru(req, profil);
 

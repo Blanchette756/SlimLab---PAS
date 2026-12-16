@@ -51,6 +51,7 @@ export function inisialNama(nama) {
 
 export function labelPeran(peran) {
     const peta = {
+        admin: 'Administrator',
         mahasiswa: 'Mahasiswa',
         petugas: 'Petugas Lab',
         kepala_lab: 'Kepala Lab'
@@ -75,7 +76,7 @@ export function aturSidebar(pengguna) {
     if (peran) peran.textContent = `${labelPeran(pengguna.peran)} • ${pengguna.npm_atau_nip}`;
 
     if (menuLaporan) {
-        const bolehLaporan = pengguna.peran === 'petugas' || pengguna.peran === 'kepala_lab';
+        const bolehLaporan = ['admin', 'petugas', 'kepala_lab'].includes(pengguna.peran);
         menuLaporan.hidden = !bolehLaporan;
     }
 

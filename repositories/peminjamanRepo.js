@@ -95,7 +95,7 @@ export async function buatPengajuan({ penggunaId, alatId, jumlah, tanggalPinjam,
     }
 }
 
-export async function ubahStatusPeminjaman({ peminjamanId, penggunaId, statusBaru, catatanPetugas = null, kondisiKembali = null }) {
+export async function ubahStatusPeminjaman({ peminjamanId, penggunaId = null, adminId = null, statusBaru, catatanPetugas = null, kondisiKembali = null }) {
     const koneksi = await db().getConnection();
     try {
         await koneksi.beginTransaction();
@@ -163,19 +163,22 @@ export async function ubahStatusPeminjaman({ peminjamanId, penggunaId, statusBar
             }
         }
 
-        const penyetuju = statusBaru === 'disetujui' || statusBaru === 'ditolak' ? penggunaId : undefined;
+        const penyetuju = statusBaru === 'disetujui' || statusBaru === 'ditolak' ? penggunaId : null;
+        const penyetujuAdmin = statusBaru === 'disetujui' || statusBaru === 'ditolak' ? adminId : null;
         await koneksi.execute(
             `UPDATE peminjaman
              SET status = ?,
                  catatan_petugas = COALESCE(?, catatan_petugas),
                  kondisi_kembali = COALESCE(?, kondisi_kembali),
-                 disetujui_oleh = COALESCE(?, disetujui_oleh)
+                 disetujui_oleh = COALESCE(?, disetujui_oleh),
+                 disetujui_admin_id = COALESCE(?, disetujui_admin_id)
              WHERE id = ?`,
-            [statusBaru, catatanPetugas, kondisiKembali, penyetuju ?? null, peminjamanId]
+            [statusBaru, catatanPetugas, kondisiKembali, penyetuju, penyetujuAdmin, peminjamanId]
         );
 
         await catatAudit(koneksi, {
             penggunaId,
+            adminId,
             aksi: 'UBAH_STATUS_PEMINJAMAN',
             entitas: 'peminjaman',
             entitasId: peminjamanId,

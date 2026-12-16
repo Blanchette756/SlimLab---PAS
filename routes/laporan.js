@@ -3,9 +3,11 @@ import { kirimJson, kirimError, catatError } from '../config/respon.js';
 import { wajibLogin, wajibPeran } from '../middleware/autentikasi.js';
 import { ringkasanAlat } from '../repositories/alatRepo.js';
 import { daftarPeminjaman, ringkasanLaporan } from '../repositories/peminjamanRepo.js';
-import { daftarAudit } from '../repositories/auditRepo.js';
+import { daftarAudit, catatAudit } from '../repositories/auditRepo.js';
+import { daftarPengguna, ubahPengguna } from '../repositories/penggunaRepo.js';
 
 const router = Router();
+const PERAN_VALID = ['mahasiswa', 'petugas', 'kepala_lab'];
 
 function tanggalValid(nilai) {
     return /^\d{4}-\d{2}-\d{2}$/.test(nilai);
@@ -19,7 +21,7 @@ function amankanSelCsv(nilai) {
     return `"${teks.replace(/"/g, '""')}"`;
 }
 
-router.get('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res) => {
+router.get('/', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
     try {
         const dari = String(req.query.dari || '').trim();
         const sampai = String(req.query.sampai || '').trim();
@@ -50,7 +52,7 @@ router.get('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res
     }
 });
 
-router.get('/csv', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res) => {
+router.get('/csv', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
     try {
         const dari = String(req.query.dari || '').trim();
         const sampai = String(req.query.sampai || '').trim();
@@ -94,6 +96,59 @@ router.get('/csv', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, 
     } catch (error) {
         catatError(error, 'ekspor csv');
         return kirimError(res, 500, 'Gagal mengekspor laporan CSV');
+    }
+});
+
+router.get('/pengguna', wajibLogin, wajibPeran('admin'), async (req, res) => {
+    try {
+        const daftar = await daftarPengguna();
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: 'Daftar pengguna berhasil diambil',
+            data: daftar
+        });
+    } catch (error) {
+        catatError(error, 'ambil daftar pengguna');
+        return kirimError(res, 500, 'Gagal mengambil daftar pengguna');
+    }
+});
+
+router.patch('/pengguna/:id', wajibLogin, wajibPeran('admin'), async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return kirimError(res, 400, 'ID pengguna tidak valid');
+    }
+
+    const peran = String(req.body?.peran || '').trim();
+    const aktif = Number(req.body?.aktif) === 1 ? 1 : 0;
+    if (!PERAN_VALID.includes(peran)) {
+        return kirimError(res, 422, 'Peran pengguna tidak valid');
+    }
+
+    try {
+        const terbaru = await ubahPengguna(id, { peran, aktif });
+        if (!terbaru) {
+            return kirimError(res, 404, 'Pengguna tidak ditemukan');
+        }
+
+        await catatAudit(null, {
+            adminId: req.session.pengguna.id,
+            aksi: 'UBAH_PENGGUNA',
+            entitas: 'pengguna',
+            entitasId: id,
+            statusSebelum: null,
+            statusSesudah: `${peran}:${aktif === 1 ? 'aktif' : 'nonaktif'}`,
+            keterangan: `Admin memperbarui akun ${terbaru.npm_atau_nip} (${peran})`
+        });
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: 'Data pengguna berhasil diperbarui',
+            data: terbaru
+        });
+    } catch (error) {
+        catatError(error, 'ubah pengguna');
+        return kirimError(res, 500, 'Gagal memperbarui pengguna');
     }
 });
 

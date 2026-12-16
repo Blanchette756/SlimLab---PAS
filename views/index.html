@@ -59,21 +59,27 @@
                         <span>Jenis Alat Terdaftar</span>
                         <strong id="metrik-jenis">-</strong>
                     </section>
-                    <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">#</span>
+                    <span class="ikon-metrik ikon-metrik-biru" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                    </span>
                 </article>
                 <article class="kartu-metrik">
                     <section>
                         <span>Unit Siap Dipinjam</span>
                         <strong id="metrik-tersedia">-</strong>
                     </section>
-                    <span class="ikon-metrik ikon-metrik-hijau" aria-hidden="true">OK</span>
+                    <span class="ikon-metrik ikon-metrik-hijau" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
                 </article>
                 <article class="kartu-metrik">
                     <section>
                         <span>Dalam Perbaikan</span>
                         <strong id="metrik-perbaikan">-</strong>
                     </section>
-                    <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">!</span>
+                    <span class="ikon-metrik ikon-metrik-merah" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
                 </article>
             </section>
 
@@ -136,6 +142,7 @@
         </header>
         <p id="notif-dialog-tambah" class="notifikasi" role="alert" hidden></p>
         <form id="form-tambah-alat" novalidate>
+            <input type="hidden" name="id" id="form-alat-id" value="">
             <section class="baris-dua-kolom">
                 <fieldset>
                     <label for="tambah-kode">Kode Alat</label>

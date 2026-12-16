@@ -7,7 +7,10 @@ import {
     cariAlatDariId,
     cariAlatDariKode,
     tambahAlat,
-    ubahStatusAlat
+    ubahStatusAlat,
+    perbaruiAlat,
+    jumlahPeminjamanAlat,
+    hapusAlat
 } from '../repositories/alatRepo.js';
 import { catatAudit } from '../repositories/auditRepo.js';
 
@@ -15,37 +18,20 @@ const router = Router();
 const KONDISI_VALID = ['baik', 'rusak_ringan', 'rusak_berat'];
 const STATUS_VALID = ['tersedia', 'dipinjam', 'perbaikan'];
 
-router.get('/', wajibLogin, async (req, res) => {
-    try {
-        const cari = String(req.query.cari || '').trim().slice(0, 100);
-        const lokasi = String(req.query.lokasi || '').trim().slice(0, 100);
-        const statusInput = String(req.query.status || '').trim();
-        const status = STATUS_VALID.includes(statusInput) ? statusInput : '';
+function aktorAudit(pengguna) {
+    return pengguna.peran === 'admin'
+        ? { penggunaId: null, adminId: pengguna.id }
+        : { penggunaId: pengguna.id, adminId: null };
+}
 
-        const [daftar, ringkasan] = await Promise.all([
-            daftarAlat({ cari, lokasi, status }),
-            ringkasanAlat()
-        ]);
-
-        return kirimJson(res, 200, {
-            status: 'success',
-            pesan: 'Data alat berhasil diambil',
-            data: { daftar, ringkasan }
-        });
-    } catch (error) {
-        catatError(error, 'ambil daftar alat');
-        return kirimError(res, 500, 'Gagal mengambil daftar alat');
-    }
-});
-
-router.post('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res) => {
-    const kode = String(req.body?.kode || '').trim().toUpperCase();
-    const nama = String(req.body?.nama || '').trim();
-    const kategori = String(req.body?.kategori || '').trim();
-    const lokasiLab = String(req.body?.lokasi_lab || '').trim();
-    const stokTotal = Number(req.body?.stok_total);
-    const kondisi = String(req.body?.kondisi || 'baik').trim();
-    const status = String(req.body?.status || 'tersedia').trim();
+function validasiInputAlat(body) {
+    const kode = String(body?.kode || '').trim().toUpperCase();
+    const nama = String(body?.nama || '').trim();
+    const kategori = String(body?.kategori || '').trim();
+    const lokasiLab = String(body?.lokasi_lab || '').trim();
+    const stokTotal = Number(body?.stok_total);
+    const kondisi = String(body?.kondisi || 'baik').trim();
+    const status = String(body?.status || 'tersedia').trim();
 
     const aturan = {};
     if (!/^[A-Z0-9-]{3,30}$/.test(kode)) {
@@ -70,6 +56,35 @@ router.post('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, re
         aturan.status = 'Status harus tersedia, dipinjam, atau perbaikan';
     }
 
+    return { kode, nama, kategori, lokasiLab, stokTotal, kondisi, status, aturan };
+}
+
+router.get('/', wajibLogin, async (req, res) => {
+    try {
+        const cari = String(req.query.cari || '').trim().slice(0, 100);
+        const lokasi = String(req.query.lokasi || '').trim().slice(0, 100);
+        const statusInput = String(req.query.status || '').trim();
+        const status = STATUS_VALID.includes(statusInput) ? statusInput : '';
+
+        const [daftar, ringkasan] = await Promise.all([
+            daftarAlat({ cari, lokasi, status }),
+            ringkasanAlat()
+        ]);
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: 'Data alat berhasil diambil',
+            data: { daftar, ringkasan }
+        });
+    } catch (error) {
+        catatError(error, 'ambil daftar alat');
+        return kirimError(res, 500, 'Gagal mengambil daftar alat');
+    }
+});
+
+router.post('/', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
+    const { kode, nama, kategori, lokasiLab, stokTotal, kondisi, status, aturan } = validasiInputAlat(req.body);
+
     if (Object.keys(aturan).length > 0) {
         return kirimError(res, 422, 'Data alat tidak valid', aturan);
     }
@@ -91,7 +106,7 @@ router.post('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, re
         });
 
         await catatAudit(null, {
-            penggunaId: req.session.pengguna.id,
+            ...aktorAudit(req.session.pengguna),
             aksi: 'TAMBAH_ALAT',
             entitas: 'alat',
             entitasId: alatBaru.id,
@@ -111,7 +126,69 @@ router.post('/', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, re
     }
 });
 
-router.patch('/:id/status', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res) => {
+router.put('/:id', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return kirimError(res, 400, 'ID alat tidak valid');
+    }
+
+    const { kode, nama, kategori, lokasiLab, stokTotal, kondisi, status, aturan } = validasiInputAlat(req.body);
+    if (Object.keys(aturan).length > 0) {
+        return kirimError(res, 422, 'Data alat tidak valid', aturan);
+    }
+
+    try {
+        const lama = await cariAlatDariId(id);
+        if (!lama) {
+            return kirimError(res, 404, 'Alat tidak ditemukan');
+        }
+
+        const duplikat = await cariAlatDariKode(kode);
+        if (duplikat && Number(duplikat.id) !== id) {
+            return kirimError(res, 409, 'Kode alat sudah digunakan alat lain');
+        }
+
+        const sedangKeluar = Math.max(0, Number(lama.stok_total) - Number(lama.stok_tersedia));
+        if (stokTotal < sedangKeluar) {
+            return kirimError(res, 422, `Stok total tidak boleh kurang dari unit yang sedang dipinjam (${sedangKeluar})`, {
+                stok_total: `Minimal ${sedangKeluar} karena masih ada unit dipinjam`
+            });
+        }
+
+        const stokTersedia = status === 'perbaikan' ? 0 : Math.max(0, stokTotal - sedangKeluar);
+        const terbaru = await perbaruiAlat(id, {
+            kode,
+            nama,
+            kategori,
+            lokasiLab,
+            stokTotal,
+            stokTersedia,
+            kondisi,
+            status
+        });
+
+        await catatAudit(null, {
+            ...aktorAudit(req.session.pengguna),
+            aksi: 'UBAH_ALAT',
+            entitas: 'alat',
+            entitasId: id,
+            statusSebelum: lama.status,
+            statusSesudah: terbaru.status,
+            keterangan: `Memperbarui data alat ${terbaru.kode} (${terbaru.nama})`
+        });
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: 'Data alat laboratorium diperbarui',
+            data: terbaru
+        });
+    } catch (error) {
+        catatError(error, 'ubah alat');
+        return kirimError(res, 500, 'Gagal memperbarui data alat');
+    }
+});
+
+router.patch('/:id/status', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
         return kirimError(res, 400, 'ID alat tidak valid');
@@ -141,7 +218,7 @@ router.patch('/:id/status', wajibLogin, wajibPeran('petugas', 'kepala_lab'), asy
         const terbaru = await ubahStatusAlat(id, { kondisi, status, stokTersedia });
 
         await catatAudit(null, {
-            penggunaId: req.session.pengguna.id,
+            ...aktorAudit(req.session.pengguna),
             aksi: 'UBAH_STATUS_ALAT',
             entitas: 'alat',
             entitasId: id,
@@ -158,6 +235,44 @@ router.patch('/:id/status', wajibLogin, wajibPeran('petugas', 'kepala_lab'), asy
     } catch (error) {
         catatError(error, 'ubah status alat');
         return kirimError(res, 500, 'Gagal memperbarui status alat');
+    }
+});
+
+router.delete('/:id', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return kirimError(res, 400, 'ID alat tidak valid');
+    }
+
+    try {
+        const lama = await cariAlatDariId(id);
+        if (!lama) {
+            return kirimError(res, 404, 'Alat tidak ditemukan');
+        }
+
+        const terpakai = await jumlahPeminjamanAlat(id);
+        if (terpakai > 0) {
+            return kirimError(res, 409, 'Alat tidak dapat dihapus karena masih memiliki riwayat peminjaman');
+        }
+
+        await hapusAlat(id);
+        await catatAudit(null, {
+            ...aktorAudit(req.session.pengguna),
+            aksi: 'HAPUS_ALAT',
+            entitas: 'alat',
+            entitasId: id,
+            statusSebelum: lama.status,
+            statusSesudah: 'dihapus',
+            keterangan: `Menghapus alat ${lama.kode} (${lama.nama})`
+        });
+
+        return kirimJson(res, 200, {
+            status: 'success',
+            pesan: `Alat ${lama.kode} berhasil dihapus`
+        });
+    } catch (error) {
+        catatError(error, 'hapus alat');
+        return kirimError(res, 500, 'Gagal menghapus alat');
     }
 });
 

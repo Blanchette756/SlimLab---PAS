@@ -53,6 +53,18 @@ async function jalankanSeed() {
             );
         }
 
+        const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+        const adminPassword = String(process.env.ADMIN_PASSWORD || '');
+        if (adminEmail && adminPassword.length >= 8) {
+            const adminHash = await bcrypt.hash(adminPassword, 12);
+            await pool.execute(
+                `INSERT INTO admin (nama, email, password_hash, aktif)
+                 VALUES (?, ?, ?, 1)
+                 ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), aktif = 1`,
+                ['Administrator Lab', adminEmail, adminHash]
+            );
+        }
+
         console.log('Seed pengguna dan alat laboratorium berhasil dijalankan.');
     } catch (error) {
         console.error('Gagal menjalankan seed:', error.message);

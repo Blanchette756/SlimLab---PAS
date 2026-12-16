@@ -19,7 +19,7 @@ function tanggalValid(nilai) {
 router.get('/', wajibLogin, async (req, res) => {
     try {
         const pengguna = req.session.pengguna;
-        const semua = pengguna.peran === 'petugas' || pengguna.peran === 'kepala_lab';
+        const semua = ['admin', 'petugas', 'kepala_lab'].includes(pengguna.peran);
         const statusInput = String(req.query.status || '').trim();
         const dari = String(req.query.dari || '').trim();
         const sampai = String(req.query.sampai || '').trim();
@@ -49,6 +49,10 @@ router.get('/', wajibLogin, async (req, res) => {
 });
 
 router.post('/', wajibLogin, async (req, res) => {
+    if (req.session.pengguna.peran === 'admin') {
+        return kirimError(res, 403, 'Akun admin mengelola inventaris dan persetujuan, bukan mengajukan sebagai peminjam');
+    }
+
     const { data, aturan } = validasiPengajuan(req.body);
     if (Object.keys(aturan).length > 0) {
         return kirimError(res, 422, 'Data pengajuan peminjaman tidak valid', aturan);
@@ -74,7 +78,7 @@ router.post('/', wajibLogin, async (req, res) => {
     }
 });
 
-router.patch('/:id/status', wajibLogin, wajibPeran('petugas', 'kepala_lab'), async (req, res) => {
+router.patch('/:id/status', wajibLogin, wajibPeran('admin', 'petugas', 'kepala_lab'), async (req, res) => {
     const peminjamanId = Number(req.params.id);
     if (!Number.isInteger(peminjamanId) || peminjamanId < 1) {
         return kirimError(res, 400, 'ID peminjaman tidak valid');
@@ -96,9 +100,11 @@ router.patch('/:id/status', wajibLogin, wajibPeran('petugas', 'kepala_lab'), asy
     }
 
     try {
+        const aktor = req.session.pengguna;
         const hasil = await ubahStatusPeminjaman({
             peminjamanId,
-            penggunaId: req.session.pengguna.id,
+            penggunaId: aktor.peran === 'admin' ? null : aktor.id,
+            adminId: aktor.peran === 'admin' ? aktor.id : null,
             statusBaru,
             catatanPetugas,
             kondisiKembali

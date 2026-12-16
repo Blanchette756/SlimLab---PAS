@@ -28,6 +28,8 @@ const muatAudit = document.getElementById('status-muat-audit');
 const kosongAudit = document.getElementById('status-kosong-audit');
 const wadahAudit = document.getElementById('wadah-tabel-audit');
 const isiAudit = document.getElementById('isi-tabel-audit');
+const seksiPengguna = document.getElementById('seksi-kelola-pengguna');
+const isiTabelPengguna = document.getElementById('isi-tabel-pengguna');
 
 function formatWaktu(iso) {
     if (!iso) return '-';
@@ -177,11 +179,88 @@ if (!penggunaAktif) {
     location.replace('/login.html');
 } else {
     aturSidebar(penggunaAktif);
-    if (penggunaAktif.peran !== 'petugas' && penggunaAktif.peran !== 'kepala_lab') {
+    if (!['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran)) {
         kontenLaporan.hidden = true;
         tombolCsv.hidden = true;
-        tampilkanNotifikasi(notifLaporan, 'Halaman laporan dan audit log hanya dapat diakses oleh Petugas Lab atau Kepala Lab.');
+        tampilkanNotifikasi(notifLaporan, 'Halaman laporan dan audit log hanya dapat diakses oleh Admin, Petugas Lab, atau Kepala Lab.');
     } else {
         await muatLaporan();
+        if (penggunaAktif.peran === 'admin') {
+            seksiPengguna.hidden = false;
+            await muatDaftarPengguna();
+        }
+    }
+}
+
+async function muatDaftarPengguna() {
+    if (!isiTabelPengguna) return;
+    isiTabelPengguna.textContent = '';
+    try {
+        const hasil = await panggilApi('/api/laporan/pengguna');
+        const daftar = hasil.data || [];
+        for (const u of daftar) {
+            const tr = document.createElement('tr');
+
+            const tdNpm = document.createElement('td');
+            tdNpm.className = 'kode-mono';
+            tdNpm.textContent = u.npm_atau_nip;
+
+            const tdNama = document.createElement('td');
+            tdNama.textContent = u.nama;
+
+            const tdEmail = document.createElement('td');
+            tdEmail.textContent = u.email;
+
+            const tdPeran = document.createElement('td');
+            const selectPeran = document.createElement('select');
+            for (const p of ['mahasiswa', 'petugas', 'kepala_lab']) {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = labelPeran(p);
+                opt.selected = u.peran === p;
+                selectPeran.appendChild(opt);
+            }
+            tdPeran.appendChild(selectPeran);
+
+            const tdStatus = document.createElement('td');
+            const selectStatus = document.createElement('select');
+            for (const [val, teks] of [['1', 'Aktif'], ['0', 'Nonaktif']]) {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = teks;
+                opt.selected = String(u.aktif) === val;
+                selectStatus.appendChild(opt);
+            }
+            tdStatus.appendChild(selectStatus);
+
+            const tdAksi = document.createElement('td');
+            const btnSimpan = document.createElement('button');
+            btnSimpan.type = 'button';
+            btnSimpan.className = 'tombol-utama tombol-kecil';
+            btnSimpan.textContent = 'Simpan';
+            btnSimpan.addEventListener('click', async () => {
+                btnSimpan.disabled = true;
+                try {
+                    await panggilApi(`/api/laporan/pengguna/${u.id}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            peran: selectPeran.value,
+                            aktif: Number(selectStatus.value)
+                        })
+                    });
+                    tampilkanNotifikasi(notifLaporan, `Akun ${u.nama} diperbarui`, 'sukses');
+                } catch (error) {
+                    tampilkanNotifikasi(notifLaporan, error.message);
+                } finally {
+                    btnSimpan.disabled = false;
+                }
+            });
+            tdAksi.appendChild(btnSimpan);
+
+            tr.append(tdNpm, tdNama, tdEmail, tdPeran, tdStatus, tdAksi);
+            isiTabelPengguna.appendChild(tr);
+        }
+    } catch (error) {
+        tampilkanNotifikasi(notifLaporan, error.message);
     }
 }

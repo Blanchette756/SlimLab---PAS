@@ -89,3 +89,36 @@ export async function ubahStatusAlat(id, { kondisi, status, stokTersedia }) {
     );
     return cariAlatDariId(id);
 }
+
+export async function perbaruiAlat(id, data) {
+    await db().execute(
+        `UPDATE alat
+         SET kode = ?, nama = ?, kategori = ?, lokasi_lab = ?,
+             stok_total = ?, stok_tersedia = ?, kondisi = ?, status = ?
+         WHERE id = ?`,
+        [
+            data.kode.toUpperCase(),
+            data.nama,
+            data.kategori,
+            data.lokasiLab,
+            data.stokTotal,
+            data.stokTersedia,
+            data.kondisi,
+            data.status,
+            id
+        ]
+    );
+    return cariAlatDariId(id);
+}
+
+export async function jumlahPeminjamanAlat(alatId) {
+    const [rows] = await db().execute(
+        `SELECT COUNT(*) AS total FROM peminjaman WHERE alat_id = ?`,
+        [alatId]
+    );
+    return Number(rows[0]?.total || 0);
+}
+
+export async function hapusAlat(id) {
+    await db().execute(`DELETE FROM alat WHERE id = ?`, [id]);
+}

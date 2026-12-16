@@ -135,7 +135,12 @@ formDaftar.addEventListener('submit', async (peristiwa) => {
             method: 'POST',
             body: JSON.stringify({ npm_atau_nip: npm, nama, email, password })
         });
-        location.replace('/index.html');
+        formDaftar.reset();
+        gantiTab('masuk');
+        formLogin.identitas.value = email;
+        formLogin.password.value = '';
+        tampilkanNotifikasi(notifikasi, 'Pendaftaran berhasil. Silakan masuk dengan akun Anda.', 'sukses');
+        formLogin.password.focus();
     } catch (error) {
         const sisa = Object.entries(error.aturan || {}).filter(([k, v]) => {
             if (k === 'password') {
@@ -150,7 +155,7 @@ formDaftar.addEventListener('submit', async (peristiwa) => {
     } finally {
         state.memproses = false;
         tombolDaftar.disabled = false;
-        tombolDaftar.textContent = 'Daftar & Masuk';
+        tombolDaftar.textContent = 'Daftar Akun';
     }
 });
 

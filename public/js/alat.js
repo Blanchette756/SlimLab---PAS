@@ -24,6 +24,8 @@ const metrikPerbaikan = document.getElementById('metrik-perbaikan');
 
 const tombolBukaTambah = document.getElementById('tombol-buka-tambah');
 const dialogTambah = document.getElementById('dialog-tambah-alat');
+const judulDialogTambah = document.getElementById('judul-dialog-tambah');
+const formAlatId = document.getElementById('form-alat-id');
 const formTambah = document.getElementById('form-tambah-alat');
 const notifTambah = document.getElementById('notif-dialog-tambah');
 const tombolSimpanAlat = document.getElementById('tombol-simpan-alat');
@@ -55,6 +57,33 @@ function bukaDialogUbahStatus(alat) {
     dialogStatus.showModal();
 }
 
+function bukaDialogEditAlat(alat) {
+    formTambah.reset();
+    bersihkanError(formTambah, notifTambah);
+    judulDialogTambah.textContent = 'Edit Alat Laboratorium';
+    formAlatId.value = String(alat.id);
+    formTambah.kode.value = alat.kode;
+    formTambah.nama.value = alat.nama;
+    formTambah.kategori.value = alat.kategori;
+    formTambah.lokasi_lab.value = alat.lokasi_lab;
+    formTambah.stok_total.value = String(alat.stok_total);
+    formTambah.kondisi.value = alat.kondisi;
+    formTambah.status.value = alat.status;
+    dialogTambah.showModal();
+}
+
+async function hapusAlat(alat) {
+    if (!confirm(`Hapus alat ${alat.kode} (${alat.nama}) secara permanen?`)) return;
+    notifikasiAlat.hidden = true;
+    try {
+        const hasil = await panggilApi(`/api/alat/${alat.id}`, { method: 'DELETE' });
+        tampilkanNotifikasi(notifikasiAlat, hasil.pesan, 'sukses');
+        await muatAlat();
+    } catch (error) {
+        tampilkanNotifikasi(notifikasiAlat, error.message);
+    }
+}
+
 function renderTabelAlat(daftar, ringkasan) {
     metrikJenis.textContent = String(ringkasan.total_jenis ?? 0);
     metrikTersedia.textContent = `${ringkasan.unit_tersedia ?? 0} unit`;
@@ -72,7 +101,8 @@ function renderTabelAlat(daftar, ringkasan) {
     statusKosong.hidden = true;
     wadahTabel.hidden = false;
 
-    const adalahPetugas = penggunaAktif && (penggunaAktif.peran === 'petugas' || penggunaAktif.peran === 'kepala_lab');
+    const adalahPetugas = penggunaAktif && ['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran);
+    const adalahAdmin = penggunaAktif && penggunaAktif.peran === 'admin';
 
     for (const alat of daftar) {
         const tr = document.createElement('tr');
@@ -96,28 +126,43 @@ function renderTabelAlat(daftar, ringkasan) {
         const tdAksi = document.createElement('td');
         tdAksi.className = 'aksi-tabel';
 
-        if (alat.status !== 'perbaikan' && Number(alat.stok_tersedia) > 0) {
-            const tautan = document.createElement('a');
-            tautan.className = 'tombol-utama tombol-kecil';
-            tautan.href = penggunaAktif ? `/peminjaman.html?alat_id=${alat.id}` : '/login.html';
-            tautan.textContent = penggunaAktif ? 'Ajukan Pinjam' : 'Masuk untuk Pinjam';
-            tdAksi.appendChild(tautan);
-        } else {
-            const nonaktif = document.createElement('button');
-            nonaktif.type = 'button';
-            nonaktif.className = 'tombol-sekunder tombol-kecil';
-            nonaktif.disabled = true;
-            nonaktif.textContent = 'Tidak Tersedia';
-            tdAksi.appendChild(nonaktif);
+        if (!adalahAdmin) {
+            if (alat.status !== 'perbaikan' && Number(alat.stok_tersedia) > 0) {
+                const tautan = document.createElement('a');
+                tautan.className = 'tombol-utama tombol-kecil';
+                tautan.href = `/peminjaman.html?alat_id=${alat.id}`;
+                tautan.textContent = 'Ajukan Pinjam';
+                tdAksi.appendChild(tautan);
+            } else {
+                const nonaktif = document.createElement('button');
+                nonaktif.type = 'button';
+                nonaktif.className = 'tombol-sekunder tombol-kecil';
+                nonaktif.disabled = true;
+                nonaktif.textContent = 'Tidak Tersedia';
+                tdAksi.appendChild(nonaktif);
+            }
         }
 
         if (adalahPetugas) {
             const tombolEdit = document.createElement('button');
             tombolEdit.type = 'button';
             tombolEdit.className = 'tombol-sekunder tombol-kecil';
-            tombolEdit.textContent = 'Ubah Status';
-            tombolEdit.addEventListener('click', () => bukaDialogUbahStatus(alat));
-            tdAksi.appendChild(tombolEdit);
+            tombolEdit.textContent = 'Edit';
+            tombolEdit.addEventListener('click', () => bukaDialogEditAlat(alat));
+
+            const tombolStatus = document.createElement('button');
+            tombolStatus.type = 'button';
+            tombolStatus.className = 'tombol-sekunder tombol-kecil';
+            tombolStatus.textContent = 'Status';
+            tombolStatus.addEventListener('click', () => bukaDialogUbahStatus(alat));
+
+            const tombolHapus = document.createElement('button');
+            tombolHapus.type = 'button';
+            tombolHapus.className = 'tombol-bahaya tombol-kecil';
+            tombolHapus.textContent = 'Hapus';
+            tombolHapus.addEventListener('click', () => hapusAlat(alat));
+
+            tdAksi.append(tombolEdit, tombolStatus, tombolHapus);
         }
 
         tr.append(tdKode, tdNama, tdLokasi, tdStok, tdStatus, tdAksi);
@@ -164,6 +209,8 @@ filterStatus.addEventListener('change', muatAlat);
 tombolBukaTambah.addEventListener('click', () => {
     formTambah.reset();
     bersihkanError(formTambah, notifTambah);
+    judulDialogTambah.textContent = 'Tambah Alat Laboratorium';
+    formAlatId.value = '';
     dialogTambah.showModal();
 });
 
@@ -176,9 +223,13 @@ formTambah.addEventListener('submit', async (peristiwa) => {
     tombolSimpanAlat.disabled = true;
     tombolSimpanAlat.textContent = 'Menyimpan...';
 
+    const editId = formAlatId.value.trim();
+    const endpoint = editId ? `/api/alat/${editId}` : '/api/alat';
+    const method = editId ? 'PUT' : 'POST';
+
     try {
-        await panggilApi('/api/alat', {
-            method: 'POST',
+        await panggilApi(endpoint, {
+            method,
             body: JSON.stringify({
                 kode: formTambah.kode.value.trim(),
                 nama: formTambah.nama.value.trim(),
@@ -190,7 +241,11 @@ formTambah.addEventListener('submit', async (peristiwa) => {
             })
         });
         dialogTambah.close();
-        tampilkanNotifikasi(notifikasiAlat, 'Alat laboratorium berhasil ditambahkan', 'sukses');
+        tampilkanNotifikasi(
+            notifikasiAlat,
+            editId ? 'Data alat laboratorium diperbarui' : 'Alat laboratorium berhasil ditambahkan',
+            'sukses'
+        );
         await muatAlat();
     } catch (error) {
         Object.entries(error.aturan || {}).forEach(([k, v]) => tandaiError(formTambah, k, v));
@@ -233,7 +288,7 @@ if (!penggunaAktif) {
 } else {
     aturSidebar(penggunaAktif);
 
-    if (penggunaAktif.peran === 'petugas' || penggunaAktif.peran === 'kepala_lab') {
+    if (['admin', 'petugas', 'kepala_lab'].includes(penggunaAktif.peran)) {
         tombolBukaTambah.hidden = false;
     }
 
